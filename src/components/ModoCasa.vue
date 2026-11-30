@@ -112,11 +112,18 @@
         :key="prod.id"
         class="bg-white p-3.5 rounded-2xl border border-slate-200/80 shadow-sm flex items-center justify-between gap-3"
       >
-        <div class="min-w-0 flex-1">
+         <div
+          class="min-w-0 flex-1 cursor-pointer active:opacity-70"
+          role="button"
+          tabindex="0"
+          :aria-label="'Editar ' + prod.nombre"
+          @click="productoEditando = prod"
+          @keydown.enter="productoEditando = prod"
+        >
                     <div class="flex items-center gap-2">
             <h3 class="font-bold text-slate-900 truncate min-w-0">{{ prod.nombre }}</h3>
             <button
-              @click="alternarBasico(prod)"
+              @click.stop="alternarBasico(prod)"
               :aria-pressed="prod.es_basico"
               :aria-label="prod.es_basico ? 'Quitar de básicos' : 'Marcar como básico'"
               class="w-8 h-8 shrink-0 flex items-center justify-center rounded-full active:bg-slate-100"
@@ -170,6 +177,11 @@
         </div>
       </div>
     </div>
+        <FormularioProducto
+      v-if="productoEditando"
+      :producto="productoEditando"
+      @cerrar="productoEditando = null"
+    />
   </div>
 </template>
 
@@ -180,7 +192,7 @@ import { useProductos } from '../composables/useProductos';
 import { useLista } from '../composables/useLista';
 import { formatEuro } from '../utils/formato';
 import EtiquetaOferta from './EtiquetaOferta.vue';
-
+import FormularioProducto from './FormularioProducto.vue';
 
 const { productos, establecimientos, crearProductoRapido, alternarBasico } = useProductos();
 const { cantidadesPorProducto, anadirOIncrementar } = useLista();
@@ -188,6 +200,9 @@ const { cantidadesPorProducto, anadirOIncrementar } = useLista();
 
 
 const busqueda = ref('');
+
+const productoEditando = ref(null);
+
 const filtroTienda = ref('todas');
 const mostrandoFormRapido = ref(false);
 
