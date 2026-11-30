@@ -3,6 +3,7 @@ import { api } from '../services/supabase';
 import { useProductos } from './useProductos';
 
 import { toast } from './useToast';
+import { costeLinea } from '../utils/ofertas';
 
 const itemsLista = ref([]);
 

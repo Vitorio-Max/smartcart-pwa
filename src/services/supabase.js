@@ -8,7 +8,8 @@ export const supabase = createClient(supabaseUrl, supabaseAnonKey);
 const SELECT_PRODUCTO = `
   *,
   establecimiento:establecimientos(id, nombre, color_hex),
-  ubicacion:ubicaciones(id, nombre, orden_recorrido)
+  ubicacion:ubicaciones(id, nombre, orden_recorrido),
+  tipo_oferta:tipos_oferta(id, nombre, mecanica, unidades_lleva, unidades_paga, porcentaje, precio_pack)
 `;
 
 export const api = {
@@ -164,6 +165,28 @@ export const api = {
       p_establecimiento_id: establecimiento_id,
       p_ids: ids,
     });
+    if (error) throw error;
+  },
+
+  // ---------- Tipos de oferta ----------
+  async getTiposOferta() {
+    const { data, error } = await supabase.from('tipos_oferta').select('*').order('nombre');
+    if (error) throw error;
+    return data;
+  },
+
+  async crearTipoOferta(campos) {
+    const { error } = await supabase.from('tipos_oferta').insert(campos);
+    if (error) throw error;
+  },
+
+  async actualizarTipoOferta(id, campos) {
+    const { error } = await supabase.from('tipos_oferta').update(campos).eq('id', id);
+    if (error) throw error;
+  },
+
+  async eliminarTipoOferta(id) {
+    const { error } = await supabase.from('tipos_oferta').delete().eq('id', id);
     if (error) throw error;
   },
 

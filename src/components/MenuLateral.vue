@@ -71,7 +71,7 @@
 
 <script setup>
 import { computed, watch, onMounted, onUnmounted } from 'vue';
-import { Store, ShoppingBasket, ChevronRight, LogOut } from 'lucide-vue-next';
+import { Store, ShoppingBasket, Tag, ChevronRight, LogOut } from 'lucide-vue-next';
 import { useAuth } from '../composables/useAuth';
 
 const props = defineProps({ abierto: Boolean });
@@ -85,6 +85,7 @@ const inicial = computed(() => (email.value[0] || '?').toUpperCase());
 const opciones = [
   { id: 'tiendas', texto: 'Supermercados', icono: Store },
   { id: 'productos', texto: 'Productos', icono: ShoppingBasket },
+  { id: 'ofertas', texto: 'Tipos de oferta', icono: Tag },
 ];
 
 const salir = async () => {

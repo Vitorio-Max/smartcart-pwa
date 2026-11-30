@@ -44,6 +44,7 @@
     <MenuLateral :abierto="menuAbierto" @cerrar="menuAbierto = false" @abrir="abrirPanel" />
     <GestionTiendas v-if="panel === 'tiendas'" @cerrar="panel = null" />
     <GestionProductos v-if="panel === 'productos'" @cerrar="panel = null" />
+    <GestionOfertas v-if="panel === 'ofertas'" @cerrar="panel = null" />
   </div>
 </template>
 
@@ -65,6 +66,7 @@ import SkeletonLista from './SkeletonLista.vue';
 import MenuLateral from './MenuLateral.vue';
 import GestionTiendas from './GestionTiendas.vue';
 import GestionProductos from './GestionProductos.vue';
+import GestionOfertas from './GestionOfertas.vue';
 
 const { cargando, cargarDatosBase } = useProductos();
 const { itemsLista, presupuestoPendiente, cargarLista } = useLista();

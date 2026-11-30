@@ -3,6 +3,7 @@ import { api } from '../services/supabase';
 
 const productos = ref([]);
 const establecimientos = ref([]);
+const tiposOferta = ref([]);
 const cargando = ref(false);
 
 const ordenarPorNombre = () =>
@@ -13,12 +14,14 @@ export function useProductos() {
   const cargarDatosBase = async ({ silencioso = false } = {}) => {
     if (!silencioso) cargando.value = true;
     try {
-      const [ests, prods] = await Promise.all([
+      const [ests, prods, tipos] = await Promise.all([
         api.getEstablecimientos(),
         api.getProductos(),
+        api.getTiposOferta(),
       ]);
       establecimientos.value = ests;
       productos.value = prods;
+      tiposOferta.value = tipos;
     } finally {
       if (!silencioso) cargando.value = false;
     }
@@ -150,6 +153,20 @@ export function useProductos() {
     }
   };
 
+  // ---------- Tipos de oferta ----------
+  // Crea (sin id) o actualiza (con id). Recarga porque los productos llevan su tipo incrustado.
+  const guardarTipoOferta = async ({ id = null, ...campos }) => {
+    if (id) await api.actualizarTipoOferta(id, campos);
+    else await api.crearTipoOferta(campos);
+    await recargar();
+  };
+
+  // Los productos que lo usaban quedan sin oferta (lo hace la base de datos)
+  const borrarTipoOferta = async (id) => {
+    await api.eliminarTipoOferta(id);
+    await recargar();
+  };
+
   // ---------- Gestión de productos ----------
   // Crea (sin id) o actualiza (con id)
   const guardarProducto = async ({ id = null, ...campos }) => {
@@ -171,6 +188,7 @@ export function useProductos() {
   return {
     productos,
     establecimientos,
+    tiposOferta,
     cargando,
     basicos,
     productosBajoMinimo,
@@ -186,6 +204,8 @@ export function useProductos() {
     anadirUbicacion,
     borrarUbicacion,
     reordenarUbicaciones,
+    guardarTipoOferta,
+    borrarTipoOferta,
     guardarProducto,
     borrarProducto,
   };

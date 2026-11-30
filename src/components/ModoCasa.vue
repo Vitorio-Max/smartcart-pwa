@@ -143,6 +143,7 @@
               {{formatEuro(prod.precio)  }}
             </span>
           </div>
+                    <EtiquetaOferta :producto="prod" class="mt-1.5" />
         </div>
 
         <!-- Control táctil amplio para sumar/restar en lista -->
@@ -178,7 +179,7 @@ import { Star } from 'lucide-vue-next';
 import { useProductos } from '../composables/useProductos';
 import { useLista } from '../composables/useLista';
 import { formatEuro } from '../utils/formato';
-
+import EtiquetaOferta from './EtiquetaOferta.vue';
 
 
 const { productos, establecimientos, crearProductoRapido, alternarBasico } = useProductos();
@@ -228,7 +229,8 @@ const guardarYAnadir = async () => {
     establecimiento_id: nuevoForm.establecimiento_id || null,
     ubicacion_id: nuevoForm.ubicacion_id || null,
     precio: nuevoForm.precio || 0,
-    categoria_icono: '🛒',
+      categoria_icono: '🛒',
+      en_despensa: false,
   });
   await anadirOIncrementar(creado.id, 1);
   busqueda.value = '';

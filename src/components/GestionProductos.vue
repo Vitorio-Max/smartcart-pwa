@@ -221,6 +221,68 @@
               Cuando el stock baje o iguale al mínimo, aparecerá en alerta en la Despensa.
             </p>
 
+            <!-- Oferta -->
+            <div class="rounded-xl border border-amber-200 bg-amber-50/60 p-3 space-y-3">
+              <div>
+                <label for="prod-oferta" class="block text-xs font-extrabold uppercase text-amber-800 mb-1.5">
+                  Oferta habitual
+                </label>
+                <select
+                  id="prod-oferta"
+                  v-model="form.tipo_oferta_id"
+                  class="w-full h-12 px-3 rounded-xl border border-amber-300 bg-white text-base"
+                >
+                  <option :value="null">Ninguna</option>
+                  <option v-for="t in tiposOferta" :key="t.id" :value="t.id">{{ t.nombre }}</option>
+                </select>
+                <p class="text-[11px] text-amber-900/80 mt-1 leading-snug">
+                  Avisa de que este producto «a veces» está en oferta. Los tipos se crean y editan en
+                  menú → Tipos de oferta.
+                </p>
+              </div>
+
+              <template v-if="form.tipo_oferta_id">
+                <button
+                  type="button"
+                  role="switch"
+                  :aria-checked="form.oferta_activa"
+                  @click="form.oferta_activa = !form.oferta_activa"
+                  class="w-full min-h-12 px-3 rounded-xl border border-amber-300 bg-white flex items-center justify-between active:bg-amber-50"
+                >
+                  <span class="font-semibold text-slate-800">Oferta activa ahora</span>
+                  <span
+                    :class="[
+                      'w-12 h-7 rounded-full p-0.5 transition-colors',
+                      form.oferta_activa ? 'bg-emerald-500' : 'bg-slate-300',
+                    ]"
+                  >
+                    <span
+                      :class="[
+                        'block w-6 h-6 rounded-full bg-white shadow transition-transform',
+                        form.oferta_activa ? 'translate-x-5' : 'translate-x-0',
+                      ]"
+                    ></span>
+                  </span>
+                </button>
+
+                <div v-if="form.oferta_activa">
+                  <label for="prod-oferta-hasta" class="block text-xs font-extrabold uppercase text-amber-800 mb-1.5">
+                    Válida hasta (opcional)
+                  </label>
+                  <input
+                    id="prod-oferta-hasta"
+                    v-model="form.oferta_hasta"
+                    type="date"
+                    class="w-full h-12 px-3 rounded-xl border border-amber-300 bg-white text-base"
+                  />
+                </div>
+
+                <p class="text-[11px] text-amber-900/80 leading-snug">
+                  Mientras esté activa, el presupuesto de la lista aplica la oferta.
+                </p>
+              </template>
+            </div>
+
             <button
               type="button"
               role="switch"
@@ -303,7 +365,7 @@ import { formatEuro } from '../utils/formato';
 
 const emit = defineEmits(['cerrar']);
 
-const { productos, establecimientos, guardarProducto, borrarProducto } = useProductos();
+const { productos, establecimientos, tiposOferta, guardarProducto, borrarProducto } = useProductos();
 const { cargarLista } = useLista();
 
 const UNIDADES = [
@@ -330,6 +392,9 @@ const formVacio = () => ({
   stock_actual: 0,
   stock_minimo: 1,
   es_basico: false,
+  tipo_oferta_id: null,
+  oferta_activa: false,
+  oferta_hasta: '',
 });
 const form = reactive(formVacio());
 
@@ -379,6 +444,9 @@ const editar = (p) => {
     stock_actual: p.stock_actual ?? 0,
     stock_minimo: p.stock_minimo ?? 1,
     es_basico: !!p.es_basico,
+    tipo_oferta_id: p.tipo_oferta_id || null,
+    oferta_activa: !!p.oferta_activa,
+    oferta_hasta: p.oferta_hasta || '',
   });
   vista.value = 'form';
 };
@@ -417,6 +485,11 @@ const guardar = async () => {
       stock_actual: entero(form.stock_actual),
       stock_minimo: entero(form.stock_minimo),
       es_basico: form.es_basico,
+      tipo_oferta_id: form.tipo_oferta_id || null,
+      // Sin tipo no puede haber oferta activa; la fecha solo cuenta si está activa
+      oferta_activa: form.tipo_oferta_id ? form.oferta_activa : false,
+      oferta_hasta:
+        form.tipo_oferta_id && form.oferta_activa && form.oferta_hasta ? form.oferta_hasta : null,
     });
     vista.value = 'lista';
     editandoId.value = null;

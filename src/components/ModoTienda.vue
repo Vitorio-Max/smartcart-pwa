@@ -56,9 +56,13 @@
                 <span class="text-emerald-600 font-black mr-1">{{ item.cantidad }}x</span>
                 {{ item.producto.nombre }}
               </p>
-              <p class="text-xs text-slate-500">
-                {{ formatEuro(Number(item.producto.precio) * item.cantidad) }}
+                            <p class="text-xs text-slate-500">
+                {{ formatEuro(costeLinea(item.producto, item.cantidad)) }}
+                <span v-if="ahorroLinea(item.producto, item.cantidad) > 0" class="font-bold text-emerald-600">
+                  · ahorras {{ formatEuro(ahorroLinea(item.producto, item.cantidad)) }}
+                </span>
               </p>
+              <EtiquetaOferta :producto="item.producto" class="mt-1" />
             </div>
           </button>
 
@@ -137,6 +141,9 @@ import { formatEuro } from '../utils/formato';
 
 import { toast } from '../composables/useToast';
 import { confirmar } from '../composables/useConfirm';
+
+import EtiquetaOferta from './EtiquetaOferta.vue';
+import { costeLinea, ahorroLinea } from '../utils/ofertas';
 
 const { establecimientos } = useProductos();
 const {

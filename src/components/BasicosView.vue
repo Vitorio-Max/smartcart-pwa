@@ -24,6 +24,7 @@
           >
             {{ prod.establecimiento.nombre }}
           </span>
+          <EtiquetaOferta :producto="prod" />
           <span class="text-xs font-semibold text-slate-500 tabular-nums mt-auto">
             {{ formatEuro(prod.precio) }}
           </span>
@@ -56,6 +57,7 @@ import { Minus } from 'lucide-vue-next';
 import { useProductos } from '../composables/useProductos';
 import { useLista } from '../composables/useLista';
 import { formatEuro } from '../utils/formato';
+import EtiquetaOferta from './EtiquetaOferta.vue';
 
 const { basicos } = useProductos();
 const { cantidadesPorProducto, anadirOIncrementar } = useLista();

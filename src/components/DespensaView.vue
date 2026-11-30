@@ -89,6 +89,7 @@
             <p :class="['text-xs font-semibold mt-0.5', estilos[estadoStock(prod)].texto]">
               {{ etiqueta(prod) }}
             </p>
+            <EtiquetaOferta :producto="prod" class="mt-1" />
           </div>
 
           <!-- Ajustar stock: solo en modo edición -->
@@ -224,6 +225,8 @@ import {
 import { useDespensa, estadoStock } from '../composables/useDespensa';
 
 import EditarProductoSheet from './EditarProductoSheet.vue';
+
+import EtiquetaOferta from './EtiquetaOferta.vue';
 
 defineEmits(['abrirEscaner']);
 
