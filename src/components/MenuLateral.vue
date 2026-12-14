@@ -53,6 +53,19 @@
             <span class="flex-1">{{ op.texto }}</span>
             <ChevronRight :size="18" class="text-slate-300" />
           </button>
+
+          <!-- Página de prueba (archivo en public/): se abre en una pestaña nueva -->
+          <a
+            href="/sasp-master.html"
+            target="_blank"
+            rel="noopener"
+            @click="$emit('cerrar')"
+            class="w-full h-14 px-3 rounded-xl flex items-center gap-3 text-left font-bold text-slate-800 active:bg-slate-100"
+          >
+            <FlaskConical :size="22" class="text-slate-500" />
+            <span class="flex-1">SASP</span>
+            <ExternalLink :size="18" class="text-slate-300" />
+          </a>
         </nav>
 
         <!-- Cerrar sesión -->
@@ -71,7 +84,9 @@
 
 <script setup>
 import { computed, watch, onMounted, onUnmounted } from 'vue';
-import { Store, ShoppingBasket, Tag, ChevronRight, LogOut } from 'lucide-vue-next';
+import {
+  Store, ShoppingBasket, Tag, ChevronRight, LogOut, FlaskConical, ExternalLink,
+} from 'lucide-vue-next';
 import { useAuth } from '../composables/useAuth';
 
 const props = defineProps({ abierto: Boolean });
