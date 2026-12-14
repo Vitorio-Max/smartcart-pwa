@@ -1,0 +1,828 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Test de Repaso · Digitalización Aplicada a los Sectores Productivos (copia local)</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=Syne:wght@400;700;800&family=Syne+Mono&display=swap" rel="stylesheet">
+<style>
+  :root {
+    /* ── Paleta UAX · Universidad Alfonso X el Sabio ──────── */
+    --uax-blue:        #003DA5;
+    --uax-blue-mid:    #1A56C4;
+    --uax-blue-light:  #3B78E7;
+    --uax-blue-tint:   #E8EFF9;
+    --uax-orange:      #FF6B00;
+    --uax-orange-soft: #FFF0E5;
+    --uax-navy:        #0A0F1E;
+    --uax-charcoal:    #1C2333;
+    --uax-gray-mid:    #6B7280;
+    --uax-gray-light:  #D1D5DB;
+    --uax-white:       #FFFFFF;
+    --uax-off-white:   #F4F6FA;
+    --uax-section:     #EEF0F6;
+    --uax-black:       #111827;
+    --uax-green:       #16A34A;
+    --uax-link:        #2563EB;
+
+    /* ── Aliases semánticos ───────────────────────────────── */
+    --bg:          var(--uax-navy);
+    --surface:     var(--uax-charcoal);
+    --border:      #2a3450;
+    --accent:      var(--uax-blue-light);
+    --accent2:     var(--uax-orange);
+    --accent3:     #F5A623;
+    --text:        var(--uax-off-white);
+    --muted:       var(--uax-gray-mid);
+    --correct:     var(--uax-green);
+    --wrong:       #E53E3E;
+    --correct-bg:  #0a2018;
+    --wrong-bg:    #2a0a0a;
+    --radius:      10px;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Syne', sans-serif;
+    min-height: 100vh;
+    padding-bottom: 60px;
+  }
+
+  /* ── ERROR ───────────────────────────────────────────── */
+  .error-wrap {
+    max-width: 600px;
+    margin: 80px auto;
+    padding: 32px;
+    background: var(--surface);
+    border: 1.5px solid var(--wrong);
+    border-radius: var(--radius);
+    text-align: center;
+  }
+  .error-wrap h2 { color: var(--wrong); margin-bottom: 12px; }
+  .error-wrap p  { color: var(--muted); font-size: 0.9rem; line-height: 1.6; }
+  .error-wrap code {
+    display: inline-block;
+    margin-top: 10px;
+    background: var(--bg);
+    padding: 4px 10px;
+    border-radius: 4px;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.82rem;
+    color: var(--accent3);
+  }
+
+  /* ── HEADER ──────────────────────────────────────────── */
+  header {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: 32px 40px 24px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    backdrop-filter: blur(8px);
+  }
+  header h1 {
+    font-size: 1.5rem;
+    font-weight: 800;
+    letter-spacing: -0.03em;
+    color: var(--accent);
+  }
+  header p {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.75rem;
+    color: var(--muted);
+    margin-top: 4px;
+  }
+  .scoreboard {
+    display: flex;
+    gap: 24px;
+    margin-top: 16px;
+    flex-wrap: wrap;
+  }
+  .score-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.8rem;
+  }
+  .score-item .dot { width: 10px; height: 10px; border-radius: 50%; }
+  .dot-answered { background: var(--accent3); }
+  .dot-correct  { background: var(--correct); }
+  .dot-wrong    { background: var(--wrong); }
+  .score-val { font-weight: 600; color: var(--text); }
+
+  /* ── PROGRESS BAR ────────────────────────────────────── */
+  .progress-wrap {
+    height: 3px;
+    background: var(--border);
+    position: sticky;
+    top: 110px;
+    z-index: 99;
+  }
+  .progress-bar {
+    height: 100%;
+    background: linear-gradient(90deg, var(--accent), var(--accent3));
+    transition: width 0.4s ease;
+    width: 0%;
+  }
+
+  /* ── CONTROLS ────────────────────────────────────────── */
+  .controls {
+    display: flex;
+    gap: 12px;
+    padding: 20px 40px;
+    flex-wrap: wrap;
+    align-items: center;
+  }
+  .btn {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.78rem;
+    font-weight: 600;
+    padding: 8px 18px;
+    border-radius: 6px;
+    border: 1.5px solid var(--border);
+    background: var(--surface);
+    color: var(--text);
+    cursor: pointer;
+    transition: all 0.15s;
+    letter-spacing: 0.03em;
+  }
+  .btn:hover { border-color: var(--accent); color: var(--accent); }
+  .btn.primary { background: var(--accent); color: #0a1a2e; border-color: var(--accent); }
+  .btn.primary:hover { opacity: 0.85; }
+  .btn.danger { border-color: var(--accent2); color: var(--accent2); }
+  .btn.danger:hover { background: var(--accent2); color: #fff; }
+
+  .filter-group { display: flex; gap: 8px; margin-left: auto; flex-wrap: wrap; }
+  .filter-btn {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.72rem;
+    padding: 6px 12px;
+    border-radius: 20px;
+    border: 1.5px solid var(--border);
+    background: transparent;
+    color: var(--muted);
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .filter-btn.active, .filter-btn:hover {
+    border-color: var(--accent);
+    color: var(--accent);
+    background: rgba(59,120,231,0.08);
+  }
+
+  /* ── MAIN ────────────────────────────────────────────── */
+  main {
+    max-width: 860px;
+    margin: 0 auto;
+    padding: 24px 40px;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+  }
+
+  /* ── CARD ────────────────────────────────────────────── */
+  .card {
+    background: var(--surface);
+    border: 1.5px solid var(--border);
+    border-radius: var(--radius);
+    overflow: hidden;
+    transition: border-color 0.2s;
+  }
+  .card.answered-correct { border-color: var(--correct); }
+  .card.answered-wrong   { border-color: var(--wrong); }
+  .card.hidden           { display: none; }
+
+  .card-header {
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    padding: 18px 20px 14px;
+    border-bottom: 1px solid var(--border);
+  }
+  .q-num {
+    font-family: 'Syne Mono', monospace;
+    font-size: 0.7rem;
+    color: var(--muted);
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 2px 6px;
+    white-space: nowrap;
+    margin-top: 2px;
+    flex-shrink: 0;
+  }
+  .q-text { font-size: 0.95rem; font-weight: 700; line-height: 1.45; flex: 1; }
+  .status-icon { font-size: 1.1rem; flex-shrink: 0; margin-top: 1px; }
+
+  /* ── OPTIONS ─────────────────────────────────────────── */
+  .options { padding: 12px 20px 16px; display: flex; flex-direction: column; gap: 8px; }
+  .option {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 14px;
+    border-radius: 7px;
+    border: 1.5px solid var(--border);
+    cursor: pointer;
+    transition: all 0.15s;
+    background: var(--bg);
+    user-select: none;
+  }
+  .option:hover:not(.locked) { border-color: var(--accent); background: rgba(59,120,231,0.04); }
+  .option input[type="radio"] { display: none; }
+
+  .opt-letter {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.72rem;
+    font-weight: 600;
+    width: 22px; height: 22px;
+    border-radius: 50%;
+    border: 1.5px solid var(--muted);
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+    transition: all 0.15s;
+    color: var(--muted);
+  }
+  .opt-text { font-size: 0.88rem; line-height: 1.4; }
+
+  .option.selected { border-color: var(--accent3); background: rgba(245,166,35,0.06); }
+  .option.selected .opt-letter { background: var(--accent3); border-color: var(--accent3); color: #1a1200; }
+
+  .option.correct-opt { border-color: var(--correct); background: var(--correct-bg); }
+  .option.correct-opt .opt-letter { background: var(--correct); border-color: var(--correct); color: #fff; }
+
+  .option.wrong-opt { border-color: var(--wrong); background: var(--wrong-bg); }
+  .option.wrong-opt .opt-letter { background: var(--wrong); border-color: var(--wrong); color: #fff; }
+
+  .option.locked { cursor: default; }
+
+  /* ── CARD FOOTER ─────────────────────────────────────── */
+  .card-footer { padding: 0 20px 16px; display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+  .submit-btn {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.76rem;
+    font-weight: 600;
+    padding: 7px 16px;
+    border-radius: 6px;
+    border: none;
+    background: var(--accent);
+    color: #061420;
+    cursor: pointer;
+    transition: opacity 0.15s;
+    letter-spacing: 0.03em;
+  }
+  .submit-btn:hover { opacity: 0.85; }
+  .submit-btn:disabled { opacity: 0.35; cursor: default; }
+  .feedback { font-family: 'IBM Plex Mono', monospace; font-size: 0.78rem; font-weight: 600; display: none; }
+  .feedback.correct { color: var(--correct); }
+  .feedback.wrong   { color: var(--wrong); }
+
+  /* ── MODAL ───────────────────────────────────────────── */
+  .modal-overlay {
+    display: none;
+    position: fixed; inset: 0;
+    background: rgba(0,0,0,0.75);
+    z-index: 200;
+    align-items: center;
+    justify-content: center;
+    backdrop-filter: blur(4px);
+  }
+  .modal-overlay.show { display: flex; }
+  .modal {
+    background: var(--surface);
+    border: 1.5px solid var(--border);
+    border-radius: 16px;
+    padding: 40px;
+    max-width: 440px;
+    width: 90%;
+    text-align: center;
+  }
+  .modal h2 { font-size: 2rem; font-weight: 800; letter-spacing: -0.04em; margin-bottom: 8px; }
+  .modal .big-score { font-family: 'Syne Mono', monospace; font-size: 4rem; font-weight: 800; color: var(--accent); line-height: 1; margin: 16px 0; }
+  .modal .sub { font-family: 'IBM Plex Mono', monospace; font-size: 0.8rem; color: var(--muted); margin-bottom: 28px; }
+  .modal-btns { display: flex; gap: 10px; justify-content: center; }
+
+  /* ── PRINT ───────────────────────────────────────────── */
+  @media print {
+    * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    body { background: #fff; color: #111; font-family: Georgia, serif; }
+    header { position: static; background: #fff; border-bottom: 2px solid #111; padding: 20px 0 12px; }
+    header h1 { color: #111; font-size: 1.3rem; }
+    header p  { color: #555; }
+    .scoreboard, .progress-wrap, .controls { display: none !important; }
+    main { padding: 0; max-width: 100%; gap: 28px; }
+    .card { break-inside: avoid; background: #fff; border: 1.5px solid #bbb; border-radius: 6px; }
+    .card-header { border-bottom: 1px solid #ddd; }
+    .q-num { background: #eee; border-color: #bbb; color: #555; }
+    .q-text { color: #111; }
+    .option { background: #fafafa; border-color: #ccc; cursor: default; }
+    .opt-letter { color: #555; border-color: #aaa; }
+    .opt-text { color: #111; }
+    .option.print-correct { border-color: #2dca72 !important; background: #edfff5 !important; }
+    .option.print-correct .opt-letter { background: #2dca72 !important; border-color: #2dca72 !important; color: #fff !important; }
+    .submit-btn, .feedback, .card-footer { display: none !important; }
+    .modal-overlay { display: none !important; }
+    .print-answer { display: block !important; font-family: 'Courier New', monospace; font-size: 0.75rem; color: #2dca72; padding: 6px 20px 12px; font-weight: bold; }
+  }
+  .print-answer { display: none; }
+
+  @media (max-width: 600px) {
+    main { padding: 16px; }
+    .controls { padding: 12px 16px; }
+    header { padding: 20px 16px; }
+    .filter-group { margin-left: 0; }
+    .modal { padding: 28px 20px; }
+  }
+
+
+  @media (prefers-color-scheme: light){
+    :root {
+      /* ── Paleta UAX · Modo Claro ──────────────────────────── */
+      --uax-blue:        #003DA5;   /* Azul corporativo principal  */
+      --uax-blue-mid:    #1A56C4;   /* Variante media / hover      */
+      --uax-blue-light:  #3B78E7;   /* Botones CTA                 */
+      --uax-blue-tint:   #E8EFF9;   /* Fondos suaves               */
+      --uax-orange:      #FF6B00;   /* Acento / destacados         */
+      --uax-orange-soft: #FFF0E5;   /* Fondo pill naranja          */
+      --uax-navy:        #0A0F1E;   /* Footer / elementos oscuros  */
+      --uax-charcoal:    #1C2333;   /* Texto principal             */
+      --uax-gray-mid:    #6B7280;   /* Texto secundario / muted    */
+      --uax-gray-light:  #D1D5DB;   /* Bordes / separadores        */
+      --uax-white:       #FFFFFF;   /* Fondo principal             */
+      --uax-off-white:   #F4F6FA;   /* Fondo secciones             */
+      --uax-section:     #EEF0F6;   /* Tarjetas / bloques          */
+      --uax-black:       #111827;   /* Texto cuerpo                */
+      --uax-green:       #16A34A;   /* Indicadores positivos       */
+      --uax-link:        #2563EB;   /* Links / anclas              */
+
+      /* ── Aliases semánticos · Modo Claro ─────────────────── */
+      --bg:          var(--uax-white);
+      --surface:     var(--uax-off-white);
+      --border:      var(--uax-gray-light);
+      --accent:      var(--uax-blue);
+      --accent2:     var(--uax-orange);
+      --accent3:     #F5A623;
+      --text:        var(--uax-black);
+      --muted:       var(--uax-gray-mid);
+      --correct:     var(--uax-green);
+      --wrong:       #DC2626;
+      --correct-bg:  #F0FDF4;
+      --wrong-bg:    #FEF2F2;
+      --radius:      10px;
+    }
+  }
+</style>
+</head>
+<body>
+
+
+<header>
+  <h1>Test de Repaso · Digitalización Aplicada a los Sectores Productivos</h1>
+  <p id="subtitle">Copia local &middot; <span id="total-count">189</span> preguntas</p>
+  <div class="scoreboard">
+    <div class="score-item"><div class="dot dot-answered"></div>Respondidas: <span class="score-val" id="sc-answered">0</span></div>
+    <div class="score-item"><div class="dot dot-correct"></div>Correctas: <span class="score-val" id="sc-correct">0</span></div>
+    <div class="score-item"><div class="dot dot-wrong"></div>Incorrectas: <span class="score-val" id="sc-wrong">0</span></div>
+    <div class="score-item"><div class="dot dot-answered" style="background:var(--accent)"></div>Nota: <span class="score-val" id="sc-grade">—</span></div>
+  </div>
+</header>
+
+<div class="progress-wrap"><div class="progress-bar" id="progress-bar"></div></div>
+
+<div class="controls">
+  <button class="btn primary" onclick="submitAll()">Corregir todas</button>
+  <button class="btn danger"  onclick="resetAll()">Reiniciar</button>
+  <button class="btn"         onclick="showSummary()">Ver resultado</button>
+  <button class="btn"         onclick="shuffleQuiz()">Barajar</button>
+  <button class="btn"         onclick="originalOrder()">Orden original</button>
+  <div class="filter-group">
+    <button class="filter-btn active" data-filter="all"        onclick="filterCards('all',this)">Todas</button>
+    <button class="filter-btn"        data-filter="unanswered" onclick="filterCards('unanswered',this)">Sin responder</button>
+    <button class="filter-btn"        data-filter="correct"    onclick="filterCards('correct',this)">Correctas</button>
+    <button class="filter-btn"        data-filter="wrong"      onclick="filterCards('wrong',this)">Incorrectas</button>
+  </div>
+</div>
+
+<main id="quiz-container"></main>
+
+<div class="modal-overlay" id="modal-overlay">
+  <div class="modal">
+    <h2>Resultado</h2>
+    <div class="big-score" id="modal-score">—</div>
+    <div class="sub" id="modal-sub"></div>
+    <div class="modal-btns">
+      <button class="btn" onclick="closeModal()">Cerrar</button>
+      <button class="btn danger" onclick="resetAll();closeModal()">Reiniciar</button>
+    </div>
+  </div>
+</div>
+
+<script>
+/* Datos: una pregunta por línea, campos separados por | :  pregunta|A|B|C|D|índice correcto (0=A, 1=B, 2=C, 3=D) */
+const RAW = `¿Qué es la digitalización?|Transformación de procesos tradicionales en formatos digitales mediante tecnología|Creación de hardware especializado para empresas|Uso exclusivo de dispositivos móviles en el trabajo|Sustitución total de empleados por sistemas automáticos|0
+¿Qué ventaja destaca la digitalización en las empresas?|Mayor eficiencia y precisión en procesos|Incremento automático de las ventas|Eliminación completa de los errores humanos|Sustitución inmediata del personal técnico|0
+Una empresa que sustituye el correo postal por email está aplicando…|Comunicación electrónica|Big data|Blockchain|Robótica industrial|0
+¿Qué caracteriza a las tecnologías IT?|Procesan datos y gestionan información|Automatizan procesos físicos|Construyen sistemas mecánicos complejos|Reemplazan totalmente a los sistemas OT|0
+¿Qué caracteriza a las tecnologías OT?|Automatizan procesos físicos en entornos industriales|Almacenan información para análisis|Gestionan bases de datos corporativas|Diseñan interfaces de usuario|0
+La integración IT/OT busca principalmente…|Incrementar la precisión en la toma de decisiones|Sustituir toda la infraestructura física|Eliminar el uso de redes digitales|Limitar el acceso a los datos operativos|0
+Un documento almacenado y compartido desde la nube es un ejemplo de…|Documento digital|Archivo híbrido|Base de datos física|Interfaz de usuario|0
+¿Cuál es un departamento asociado al entorno IT?|Desarrollo web y multimedia|Control de maquinaria industrial|Automatización energética|Supervisión de robots colaborativos|0
+¿Por qué la digitalización facilita el teletrabajo?|Los datos son accesibles de forma inmediata|Las empresas eliminan horarios|Se reducen los salarios|Elimina la necesidad de conexión a Internet|0
+Un sistema de reconocimiento facial pertenece a…|Tecnologías IT|Tecnologías OT|Sistemas mecánicos|Realidad aumentada exclusivamente|0
+¿Cuál es un riesgo asociado a la digitalización?|Ciberataques|Reducción de documentos digitales|Ineficiencia en los procesos|Incapacidad técnica total de las empresas|0
+¿Qué función tiene el departamento de soporte técnico?|Ayuda a los empleados con problemas tecnológicos|Gestiona campañas de marketing digital|Automatiza robots industriales|Diseña estrategias financieras|0
+¿Cuál es una aplicación empresarial de la digitalización?|Automatización de tareas repetitivas mediante software|Eliminación de sistemas de control|Sustitución del almacenamiento en nube|Exclusión del análisis de datos|0
+Las tecnologías OT pueden describirse como…|Los “brazos y piernas” de la empresa|El “cerebro” de la empresa|Los sistemas de marketing digital|Los servidores en la nube|0
+El phishing es…|Un ataque que intenta robar identidad o dinero|Una técnica para cifrar datos|Un método de automatización industrial|Un protocolo de redes empresariales|0
+¿Qué impacto produce la digitalización en la toma de decisiones?|Proporciona datos en tiempo real más precisos|Genera menos información|Impide la colaboración entre departamentos|Reduce la necesidad de especialistas|0
+Migrar documentos en papel a formato digital aporta…|Mayor facilidad de búsqueda y actualización|Mayor consumo energético|Limitación del acceso a la información|Eliminación absoluta del archivo físico|0
+¿Qué aspecto ha obligado a crear nuevos departamentos dentro de las empresas?|La llegada de nuevas tecnologías digitales|La reducción de datos disponibles|La eliminación del comercio electrónico|El abandono del uso de redes sociales|0
+¿Cuál es un ejemplo de comunicación inmediata facilitada por la digitalización?|Mensajes electrónicos o chats en línea|Envío de cartas físicas certificadas|Solicitud presencial de información|Uso exclusivo de mensajes SMS de pago|0
+La convergencia IT/OT permite…|Integrar información operativa en la gestión empresarial|Reemplazar por completo los sistemas IT|Eliminar sensores industriales|Reducir el uso de software avanzado|0
+¿Cuál de las siguientes afirmaciones describe mejor la digitalización?|Sustituir los empleados por robots en todos los procesos.|Incorporar tecnologías digitales para mejorar procesos y servicios.|Usar redes sociales para promocionar la empresa.|Digitalizar documentos escaneándolos.|1
+¿Cuál de las siguientes tecnologías se asocia al Internet de las Cosas (IoT)?|Dispositivos conectados que recopilan datos y automatizan tareas.|Bases de datos centralizadas sin conexión externa.|Equipos que solo funcionan sin Internet.|Computadoras que no intercambian información.|0
+¿Cuál de las siguientes combinaciones es un ejemplo de tecnología habilitadora digital aplicada al hogar?|Drones agrícolas automatizados.|Termostatos inteligentes conectados a Internet.|Vehículos autónomos en fábricas.|Robots industriales de ensamblaje.|1
+¿Qué impacto ambiental negativo puede generar la expansión de las tecnologías digitales?|Reducción de residuos electrónicos.|Disminución del consumo energético global.|Aumento del consumo energético y residuos tecnológicos.|Menor uso de recursos naturales en la fabricación.|2
+Las Tecnologías Habilitadoras Digitales (THD) son…|Tecnologías clave que impulsan la transformación digital|Programas exclusivos para diseño gráfico|Máquinas industriales tradicionales|Herramientas destinadas solo al ocio|0
+¿Qué característica define a las THD?|Versatilidad para aplicarse en distintos sectores|Funcionan únicamente sin conexión a Internet|Solo sirven para almacenar archivos|Reemplazan el trabajo humano por completo|0
+El Internet de las Cosas (IoT) se basa en…|Conectar objetos físicos a Internet para intercambiar datos|Crear redes sociales internas|Desarrollar inteligencia emocional artificial|Gestionar únicamente bases de datos|0
+La inteligencia artificial (IA) en el contexto de las THD permite…|Que las máquinas aprendan y tomen decisiones|Sustituir los sistemas de seguridad física|Eliminar la necesidad de software|Convertir redes locales en globales|0
+El big data se considera una THD porque…|Facilita el análisis de grandes volúmenes de datos|Solo almacena imágenes|Es una herramienta de edición de vídeo|No requiere conexión a sistemas externos|0
+La computación en la nube destaca por…|Proporcionar acceso remoto a recursos informáticos|Funcionar solo en servidores locales|Depender de discos duros físicos obligatoriamente|No permitir escalabilidad|0
+¿Qué efecto positivo ambiental tienen las THD?|Disminución del uso de papel|Aumento del consumo energético|Generación de residuos tóxicos|Incremento de dispositivos obsoletos|0
+Un efecto negativo de las THD en el medio ambiente es…|Generación de residuos electrónicos|Reducción del trabajo remoto|Menor control del consumo energético|Eliminación del uso de sensores|0
+La robótica, como THD, se basa en…|El diseño y operación de robots|Conectar servicios de mensajería|Sustituir programas educativos|Crear documentos digitales|0
+La impresión 3D permite…|Crear objetos tridimensionales|Diseñar redes inalámbricas|Reemplazar sensores IoT|Crear software sin programación|0
+La biometría utiliza…|Características físicas o comportamentales para autenticar|Códigos aleatorios sin identificación|Señales de radio para transferir archivos|Sistemas mecánicos sin sensores|0
+¿Qué THD permite experiencias inmersivas?|Realidad aumentada y realidad virtual|Blockchain|Computación cuántica|Sistemas mecánicos|0
+Blockchain se caracteriza por…|Almacenar datos de forma segura y descentralizada|Guardar archivos solo en un servidor local|Ser únicamente una criptomoneda|No permitir rastrear transacciones|0
+Una característica clave de las THD es la automatización, que significa…|Que realizan tareas sin intervención humana|Que solo funcionan en modo manual|Que requieren instalación constante de hardware|Que dependen de cables físicos|0
+La interconexión en THD implica…|Comunicación entre tecnologías y sistemas|Aislamiento de redes internas|Eliminación de conexiones inalámbricas|Dependencia exclusiva de servidores locales|0
+La analítica avanzada permite…|Analizar datos en tiempo real y generar información útil|Crear hardware especializado sin datos|Evitar la toma de decisiones|Reducir el uso de sensores|0
+El impacto de las THD en las empresas incluye…|Mejora de la gestión de datos y procesos|Eliminación de la comunicación digital|Reducción del trabajo colaborativo|Supresión de la toma de decisiones|0
+Las tecnologías de la información (TI) se relacionan con…|Procesamiento y transmisión de datos|Control de maquinaria industrial|Fabricación mecánica|Gestión exclusivamente manual|0
+Las tecnologías de operación (TO) se enfocan en…|Monitorización y control de producción|Procesamiento de bases de datos|Creación de contenido multimedia|Diseño de algoritmos financieros|0
+El 5G se caracteriza por…|Alta velocidad y conectividad eficiente|Uso exclusivo para entretenimiento|Funcionamiento sin antenas|Reducción del número de dispositivos conectados|0
+¿Qué caracteriza principalmente a las Tecnologías Habilitadoras Digitales (THD)?|Son tecnologías exclusivas del ámbito industrial.|Sustituyen completamente la intervención humana.|Permiten impulsar la innovación y la transformación digital.|Solo se aplican en empresas grandes.|2
+¿Cuál de las siguientes tecnologías se asocia al Internet de las Cosas (IoT)?|Dispositivos conectados que recopilan datos y automatizan tareas.|Bases de datos centralizadas sin conexión externa.|Equipos que solo funcionan sin Internet.|Computadoras que no intercambian información.|0
+¿Qué ventaja aporta la impresión 3D combinada con la inteligencia artificial?|Eliminar el uso de materiales físicos.|Acelerar la fabricación y personalizar productos.|Sustituir completamente al diseño CAD.|Evitar el uso de energía eléctrica en los procesos.|1
+Las tecnologías inteligentes se caracterizan por…|Simular funciones cognitivas humanas|Sustituir completamente el trabajo humano|No necesitar conexión de datos|Ser exclusivamente sistemas mecánicos|0
+Un edificio inteligente utiliza…|Sensores y sistemas de control centralizados|Únicamente iluminación automática|Exclusivamente software de oficina|Robots autónomos en todas las plantas|0
+Una empresa inteligente se caracteriza por…|Adoptar tecnologías emergentes para mejorar su rendimiento|Depender solo del trabajo manual|No utilizar análisis de datos|Evitar procesos automatizados|0
+Las ciudades inteligentes buscan…|Mejorar la calidad de vida mediante el uso de TIC|Eliminar servicios digitales|Depender solo de procesos manuales|Reducir el uso de sensores|0
+La domótica es una aplicación directa de…|Internet de las cosas|Blockchain|Impresión 3D|Robótica industrial|0
+La inclusión de sensores en una ciudad inteligente permite…|Obtener datos en tiempo real|Eliminar la necesidad de transporte|Sustituir la gestión municipal|Evitar el análisis de datos|0
+Una fábrica inteligente utiliza…|IoT y automatización para optimizar procesos|Solo maquinaria tradicional|Exclusivamente trabajadores manuales|Sistemas sin conexión entre máquinas|0
+La impresión 3D en la transformación digital permite…|Fabricación personalizada|Solo imprimir materiales de papel|Aumentar el peso de los productos|Reducir la precisión de fabricación|0
+La realidad virtual se utiliza en…|Educación y entrenamiento|Solo entretenimiento doméstico|Exclusivamente creación de videojuegos|Procesos manuales sin datos|0
+El blockchain se aplica en…|Gestión de la cadena de suministro|Control de temperatura industrial|Fabricación de maquinaria|Diseño arquitectónico|0
+El 5G aporta…|Transmisión de datos en tiempo real|Menor capacidad de conexión|Mayor latencia en comunicaciones|Reducción de dispositivos conectados|0
+Los sensores en viviendas inteligentes permiten…|Automatizar funciones como iluminación y climatización|Sustituir todas las tareas domésticas|Eliminar la interacción con aplicaciones móviles|Evitar el uso de redes internas|0
+Una ventaja de la tecnología inteligente es…|Eficiencia en recursos y procesos|Eliminación completa de supervisión humana|Necesidad de grandes infraestructuras físicas|Dependencia total de sistemas analógicos|0
+Las empresas utilizan big data para…|Tomar decisiones mejor informadas|Evitar el análisis de tendencias|Reducir la cantidad de datos disponibles|Reemplazar completamente los informes|0
+Un hogar inteligente busca principalmente…|Mayor control y eficiencia en tareas domésticas|Sustituir todos los aparatos tradicionales por robots|Desconectar servicios digitales|Evitar la monitorización del consumo energético|0
+Un ejemplo de aplicación del IoT en fábricas es…|Monitorización automatizada de maquinaria|Control manual de cada proceso|Eliminación de sensores industriales|Reducción del intercambio de datos|0
+¿Qué tecnología permite crear prototipos rápidos?|Impresión 3D|Realidad aumentada|Blockchain|Ciberseguridad|0
+Las ciudades inteligentes gestionan mejor el tráfico gracias a…|Sistemas de transporte inteligentes|Coches sin sensores|Señalización analógica|Eliminación del análisis de datos|0
+La combinación de IA e IoT en empresas inteligentes permite…|Mejorar la toma de decisiones|Evitar la recopilación de datos|Reducir la automatización|Desconectar sistemas de monitorización|0
+La transformación digital ha permitido…|Cambiar cómo las empresas gestionan recursos y procesos|Evitar el uso de tecnologías emergentes|Depender exclusivamente de sistemas manuales|Reducir la importancia del análisis de datos|0
+¿Qué característica diferencia a las fábricas inteligentes?|Sustituyen totalmente a los trabajadores.|Producen sin necesidad de mantenimiento.|Integran robótica, IA e IoT para optimizar procesos.|Solo producen en pequeñas cantidades.|2
+¿Cuál de las siguientes combinaciones es un ejemplo de tecnología habilitadora digital aplicada al hogar?|Drones agrícolas automatizados.|Termostatos inteligentes conectados a Internet.|Vehículos autónomos en fábricas.|Robots industriales de ensamblaje.|1
+¿Qué característica del modelo cloud permite trabajar desde cualquier dispositivo?|El uso de discos SSD de alta velocidad en lugar de HDD que son más lentos.|Software preinstalado en todos los clientes.|Necesidad de instalar aplicaciones en local.|Acceso remoto y multidispositivo a través de Internet.|3
+¿Cuál es una causa frecuente de pérdida de datos relacionada con el hardware?|No guardar los archivos en la nube con las extensiones adecuadas a este tipo de guardado.|Sobrecarga del servidor remoto.|Fallos mecánicos en el disco duro o dispositivos de almacenamiento.|Error humano al no guardar un documento.|2
+¿Qué ventaja económica tiene el cloud computing frente al modelo tradicional?|El pago de una cuota fija independientemente del uso y características del servicio.|Que el hardware se compra con años de antelación.|El pago bajo demanda, solo por los recursos utilizados.|La instalación obligatoria de software en el equipo local.|2
+¿Qué modelo ofrece aplicaciones completas totalmente gestionadas por el proveedor?|IaaS|PaaS|SaaS|Fog computing|2
+¿Dónde se almacenan los datos en el modelo cloud?|En memorias USB del usuario.|Solo en la red local de la empresa, ubicados en servidores dedicados.|En el disco duro del ordenador cliente.|En servidores remotos accesibles por Internet.|3
+¿Qué tendencia mueve parte del procesamiento al propio dispositivo para minimizar la latencia?|Fog computing|Mist computing|Cloud computing|SaaS|1
+¿Cuál es la principal ventaja de los contenedores en la nube?|Eliminan la necesidad de sistemas operativos.|Permiten almacenar grandes volúmenes de archivos.|Requieren hardware especializado para ejecutarse.|Portabilidad e independencia del entorno.|3
+¿Por qué trabajar en la nube reduce la necesidad de personal técnico interno?|Porque los clientes no necesitan sistema operativo.|Porque toda la infraestructura pasa a manos del técnico subcontratado por el departamento IT.|Porque el proveedor cloud se encarga del mantenimiento del hardware.|Porque los dispositivos del usuario nunca fallan.|2
+¿Qué diferencia clave existía en el modelo tradicional antes de la nube?|Solo se podía acceder a los archivos desde la nube.|Los programas se ejecutaban de manera remota en los servidores de la empresa cuando los usuarios lo solicitaban desde el navegador de su ordenador.|El almacenamiento era completamente virtual.|Los programas y archivos se guardaban y ejecutaban en el propio dispositivo del usuario.|3
+¿Qué servicio en la nube permite desarrollar y desplegar aplicaciones sin gestionar la infraestructura?|SaaS|IaaS|PaaS|Mist computing|2
+¿Qué riesgo del modelo tradicional se mitiga con la nube gracias a copias automáticas?|El aumento del ancho de banda.|La pérdida total de trabajo por fallos o cortes de luz.|La latencia cero en el procesamiento de las copias de seguridad o backups.|La imposibilidad de acceder desde móviles.|1
+¿Qué causa de pérdida de datos es la más común?|Fallos mecánicos.|Ataques externos.|Deterioro del dispositivo.|Error humano.|3
+¿Qué tecnología complementa a la nube procesando datos en nodos intermedios?|SaaS|Mist computing|Fog computing|Edge computing|2
+¿Cómo se actualiza el software en el modelo cloud?|Manualmente por parte del usuario.|Cada cierto número de horas.|Mediante instalación local obligatoria y programada por el departamento IT.|De forma centralizada en el servidor para mantener la compatibilidad.|3
+¿Qué práctica de seguridad consiste en usar más de un método para verificar identidad?|Copias de seguridad.|Filtrado de acceso.|Política de privacidad del servicio.|Autenticación multifactor.|3
+¿Cuál es la causa económica de mayor peso para adoptar cloud computing?|La instalación costosa de software local, así como la configuración de dicho software.|La falta de personal cualificado en hardware interno.|Evitar comprar servidores físicos antes de necesitarlos.|La obligación de renovar el equipo del cliente.|2
+¿Qué ventaja ofrece la escalabilidad en la nube?|Pagar una tarifa fija todo el año ajustada a los datos que descargamos.|Depender del hardware del cliente.|Aumentar o reducir recursos según la demanda.|Tener acceso restringido a un solo equipo.|2
+¿Qué tendencia procesa datos cerca de la fuente, pero no en ella?|Mist computing|Edge computing|SaaS computing|IaaS computing|1
+¿Qué elemento diferencia el rol del servidor cloud frente al servidor tradicional?|Solo entrega archivos sin modificarlos de modo que nos aseguramos de que no haya intrusiones.|Evita cualquier tipo de procesamiento no autorizado.|Procesa datos y ejecuta programas de forma remota para el cliente.|Depende de la potencia del dispositivo del usuario.|2
+¿Qué modelo requiere que el usuario gestione sus máquinas virtuales y redes?|IaaS|SaaS|PaaS|Fog computing|0
+¿Qué ventaja aporta el almacenamiento en la nube frente al local?|La necesidad de hardware de almacenamiento como discos y sistemas NAS.|Proporcionar acceso limitado por zonas.|La obligación de guardar manualmente.|Disponibilidad desde cualquier dispositivo conectado.|3
+¿Qué riesgo se reduce mediante la replicación de datos en la nube?|La limitación de la capacidad de procesamiento de la cadena de bloques.|La obsolescencia del hardware del cliente.|La pérdida de datos por fallos del dispositivo local.|La instalación de software incompatible.|2
+¿Cuál es el principal beneficio de combinar contenedores y nube?|Incompatibilidad con varios sistemas distintos, lo que mejora el rendimiento.|Despliegues consistentes entre distintos entornos.|Dependencia de un solo proveedor.|Necesidad de hardware físico dedicado.|1
+¿Qué tipo de fallo provoca pérdida total de datos en el modelo local si no se guardó el archivo?|Error del proveedor cloud.|Corte de luz o fallo mecánico.|Falta de conexión a Internet.|Exceso de almacenamiento online.|1
+¿Qué característica del cloud computing reduce el riesgo de inversión excesiva en infraestructura por parte de las empresas?|La obligación de comprar servidores en base a los análisis de previsión de necesidades.|La dependencia total del hardware local del usuario.|La posibilidad de ampliar o reducir recursos de forma flexible bajo demanda.|La necesidad de instalaciones físicas refrigeradas.|2
+¿Cuál de las siguientes opciones pertenece al modelo SaaS (Software as a Service)?|Google Docs.|Microsoft Azure.|Amazon EC2.|Oracle Database.|0
+¿Cuál de los siguientes beneficios está asociado al trabajo en la nube?|Reducción de la conectividad global.|Mayor riesgo de pérdida de datos por falta de copias.|Escalabilidad y acceso remoto a los recursos.|Necesidad de disponer de servidores propios.|2
+¿Cuál de las siguientes afirmaciones sobre la nube es INCORRECTA?|Permite trabajar de forma colaborativa en tiempo real.|Requiere una gran inversión inicial en servidores locales.|Ofrece servicios escalables bajo demanda.|Facilita las copias de seguridad automáticas.|1
+¿Qué permiten las tecnologías habilitadoras digitales en el sector salud?|Mejorar el seguimiento médico y el análisis de datos clínicos|Sustituir completamente al personal sanitario|Eliminar pruebas diagnósticas|Evitar el uso de historiales médicos|0
+Una ventaja del registro electrónico de salud es que…|Permite consultar información desde cualquier ubicación autorizada|Requiere siempre presencia física del paciente|No permite añadir nueva información|Solo guarda imágenes y radiografías|0
+La telemedicina permite…|Realizar consultas médicas a distancia|Reemplazar todos los hospitales|Eliminar la comunicación con el profesional sanitario|Suprimir la necesidad de historial médico|0
+Un dispositivo médico conectado permite…|Monitorizar la salud en tiempo real|Evitar el análisis de datos|Reducir la precisión de las mediciones|Eliminar la necesidad de sensores|0
+¿Qué permite el análisis de datos en el ámbito sanitario?|Detectar riesgos de salud y personalizar tratamientos|Sustituir toda la supervisión médica|Eliminar el uso de pruebas diagnósticas|Evitar la detección temprana de enfermedades|0
+La inteligencia artificial en salud puede…|Ayudar en diagnósticos mediante grandes volúmenes de datos|Impedir detectar anomalías|Eliminar la necesidad de médicos|Evitar el uso de imágenes médicas|0
+En el sector educación, las THD permiten…|Crear cursos personalizados según el ritmo del alumno|Sustituir todos los profesores|Impedir el acceso a contenidos digitales|Eliminar tareas automáticas|0
+En agricultura, las tecnologías habilitadoras digitales se usan para…|Monitorizar cultivos y gestionar recursos como el agua|Sustituir totalmente la maquinaria|Evitar el análisis de datos meteorológicos|Eliminar el uso de sensores|0
+En logística y transporte, la IA facilita…|Evitar colisiones y optimizar el tráfico|Reducir la seguridad en carretera|Evitar rutas alternativas|Eliminar sensores en vehículos|0
+En el sector financiero, la IA se utiliza para…|Detectar fraudes y analizar tendencias|Eliminar sistemas de seguridad|Evitar el análisis de datos económicos|Reducir la toma de decisiones|0
+¿Qué aportan las THD en Administraciones Públicas?|Gestión del tráfico y eficiencia energética|Eliminación de servicios digitales|Reducción de la calidad de vida urbana|Sustitución de los datos en tiempo real|0
+En turismo, las tecnologías digitales permiten…|Experiencias inmersivas mediante realidad virtual|Evitar el uso de información contextual|Impedir traducciones automáticas|Eliminar recorridos virtuales|0
+En recursos humanos, la IA ayuda a…|Seleccionar candidatos de forma más eficiente|Eliminar procesos de evaluación|Reducir la información disponible|Evitar el uso de datos del candidato|0
+En producción agrícola, los drones se utilizan para…|Plantar árboles y monitorizar cultivos|Sustituir totalmente a los agricultores|Evitar tareas de riego|Eliminar el análisis de condiciones del suelo|0
+Una aplicación de la IA en el arte es…|Crear obras mediante modelos generativos|Sustituir todos los estilos artísticos tradicionales|Evitar el procesamiento de imágenes|Impedir la creación de música digital|0
+En el sector energético, las tecnologías digitales ayudan a…|Optimizar el uso de la energía en hogares y empresas|Eliminar la medición del consumo|Reducir la eficiencia de los sistemas|Evitar la automatización|0
+Las plataformas IoT en salud permiten…|Monitorizar constantes vitales a distancia|Suprimir la recopilación de datos|Reducir la precisión de los diagnósticos|Evitar la comunicación con especialistas|0
+La IA en logística puede…|Optimizar rutas y predecir tráfico|Reducir la seguridad del transporte|Evitar análisis de patrones|Impedir la automatización de procesos|0
+Los dispositivos médicos conectados permiten…|Seguimiento continuo sin interrumpir la vida cotidiana|Limitar el acceso de los médicos a los datos|Reducir el historial clínico disponible|Evitar monitorizar condiciones crónicas|0
+La IA aplicada a medicamentos permite…|Acelerar la investigación y análisis de datos farmacológicos|Evitar ensayos clínicos|Reducir la precisión en los resultados|Eliminar el uso de datos históricos|0
+¿Qué aplicación combina la inteligencia artificial con la realidad virtual?|Chiara, simulador de hablar en público.|Paro, la foca terapéutica.|Google Maps.|Spotify.|0
+¿Qué ventaja aporta la impresión 3D combinada con la inteligencia artificial?|Eliminar el uso de materiales físicos.|Acelerar la fabricación y personalizar productos.|Sustituir completamente al diseño CAD.|Evitar el uso de energía eléctrica en los procesos.|1
+¿Cuál de las siguientes combinaciones es un ejemplo de tecnología habilitadora digital aplicada al hogar?|Drones agrícolas automatizados.|Termostatos inteligentes conectados a Internet.|Vehículos autónomos en fábricas.|Robots industriales de ensamblaje.|1
+¿Qué es un dato según la UF6?|Un hecho registrado sin procesar|Una información interpretada|Un conjunto de ideas organizadas|Un mensaje con significado|0
+¿Cuándo un dato se convierte en información?|Cuando se le añade significado|Cuando es almacenado en la nube|Cuando se presenta en varios formatos|Cuando proviene de una base de datos|0
+¿Qué representa la fase de captura en el ciclo de vida de los datos?|La recopilación inicial|El análisis estadístico|La eliminación automática|La visualización gráfica|0
+¿Qué ocurre en la fase de almacenamiento del ciclo de vida de los datos?|Se guardan en repositorios adecuados|Se interpretan los resultados|Se depuran valores incoherentes|Se crean nuevos datos|0
+¿Qué objetivo tiene la fase de procesamiento?|Analizar y organizar los datos|Crear nuevos modelos de negocio|Detectar errores humanos|Aumentar la velocidad del sistema|0
+¿Qué describe mejor el big data?|Conjuntos de datos enormes y diversos|Datos históricos sin relevancia|Registros pequeños procesados en local|Información siempre estructurada|0
+¿Cuál es una desventaja del big data mencionada en la UF6?|La falta de personal especializado|El uso limitado del almacenamiento|La ausencia de herramientas digitales|La imposibilidad de actualizar datos|0
+¿Qué representa la V de Volumen en big data?|La cantidad de datos generados|La utilidad de la información obtenida|La calidad de los datos capturados|La velocidad a la que se procesan|0
+¿A qué se refiere la V de Velocidad?|A la rapidez en el procesamiento|A la variedad de formatos|A la precisión estadística|A la fiabilidad de los datos|0
+¿Qué indica la V de Variedad?|Diferentes formatos y fuentes|La exactitud de los datos|El valor añadido del análisis|El tamaño de los servidores|0
+¿Qué implica la V de Veracidad?|Que los datos deben ser fiables|Que deben ser de tipo numérico|Que deben eliminarse los duplicados|Que provienen de sensores|0
+¿Qué finalidad tiene la V de Valor?|Extraer información útil|Reducir el número de datos|Almacenar información antigua|Acelerar los informes|0
+¿Qué sector utiliza big data para prevenir fraudes?|El financiero|El educativo|El turístico|El agrícola|0
+¿Qué empresa utiliza big data para gestionar rutas de entrega?|UPS|Canon|Spotify|Netflix|0
+¿Qué factor puede dificultar la toma de decisiones cuando hay demasiados datos?|Dificultan enfocarse en lo importante|Reducen el acceso a la información|Eliminan la necesidad de análisis|Impiden generar informes|0
+¿Qué ocurre cuando los datos se presentan sin contexto?|Pierden significado|Aumenta su valor|Se convierten en conocimiento|Mejoran la toma de decisiones|0
+¿Qué tipo de análisis permite detectar patrones ocultos en grandes volúmenes de datos?|Análisis estadístico avanzado|Cálculo manual|Observación directa|Clasificación simple|0
+¿Qué sector usa big data para personalizar ofertas?|El comercio|La agricultura|La construcción|La sanidad|0
+¿Qué relación existe entre big data y la IA según la UF6?|El big data alimenta los modelos de IA|La IA reemplaza al big data|El big data solo procesa datos pequeños|La IA elimina la necesidad de datos|0
+¿Qué componente del ciclo de vida permite tomar decisiones basadas en datos?|El uso operativo|La captura|El archivado|La eliminación|0
+¿Qué representa el “Big Data” dentro de la digitalización?|Un tipo de software de diseño asistido por ordenador.|El almacenamiento de datos en la nube sin análisis posterior.|El análisis de grandes volúmenes de datos para obtener conocimiento.|Un sistema de seguridad biométrica.|2
+¿Qué elemento del ciclo de vida de los datos corresponde al análisis e interpretación de los mismos?|Captura.|Almacenamiento.|Procesamiento y visualización.|Reutilización.|2
+En la clasificación de las “5V” del Big Data, la “Veracidad” hace referencia a:|La velocidad con la que los datos se procesan.|La precisión y fiabilidad de los datos.|El valor económico de la información.|El tipo de formato de los datos.|1
+¿Cuál de los siguientes sectores utiliza el Big Data para detectar fraudes financieros?|Sanitario.|Turístico.|Educativo.|Bancario.|3
+¿Qué significa que una empresa trabaje con un enfoque basado en datos?|Toma decisiones basadas en intuición.|Utiliza la información analizada para orientar sus estrategias.|No comparte información con sus empleados.|Solo almacena datos sin analizarlos.|1
+¿Qué característica esencial define a un sistema como inteligencia artificial?|Tener una memoria muy grande.|Ser capaz de aprender de la experiencia.|Ejecutar cálculos sin errores.|Conectarse a Internet.|1
+Según Howard Gardner, la inteligencia humana es…|Una única capacidad general.|Una capacidad que se adquiere solo con la edad.|Un conjunto de capacidades diversas.|Una habilidad innata matemática.|2
+El machine learning se basa en…|Imitar directamente emociones humanas.|Árboles de decisión y análisis de datos.|Diseñar hardware especializado.|Crear inteligencia general.|1
+El deep learning utiliza…|Fórmulas manuales programadas.|Motores de búsqueda especializados.|Redes neuronales artificiales.|Lenguajes de alto nivel exclusivamente.|2
+¿Qué permite el test de Turing?|Medir la velocidad de un algoritmo.|Saber si una IA consume pocos recursos.|Determinar si una máquina parece humana.|Clasificar tipos de redes neuronales.|2
+La IA estrecha (o débil) se caracteriza por…|Tener conciencia propia.|Resolver cualquier problema cognitivo.|Estar diseñada para tareas específicas.|Aprender sin datos previos.|2
+¿Cuál es un ejemplo claro de IA fuerte?|Un lector de huellas.|Un software de agenda.|Un chatbot capaz de tareas complejas.|Un motor de búsqueda.|2
+El aprendizaje supervisado requiere…|Datos sin etiquetas.|Reglas fijas programadas.|Datos etiquetados para entrenar modelos.|Solo imágenes y no texto.|2
+¿Qué requieren tanto el machine learning como el deep learning?|Entrenar la IA con muchos datos.|Instalar sensores físicos.|Conexión por cable.|Uso exclusivo de Python.|0
+Una IA que recomiende canciones según gustos previos emplea…|Realidad aumentada.|Machine learning.|Blockchain.|Edge computing.|1
+La singularidad tecnológica se refiere a…|La desaparición de Internet.|Un momento en que las máquinas superan al humano.|La primera IA comercial.|Un límite matemático del aprendizaje automático.|1
+Un chatbot es…|Un sistema operativo.|Un programa que conversa mediante IA.|Un dispositivo de reconocimiento facial.|Una aplicación para diseñar redes neuronales.|1
+¿Qué tipo de inteligencia permite resolver problemas lógicos?|Lingüística.|Musical.|Matemática.|Naturalista.|2
+¿Qué tipo de inteligencia se relaciona con comprender emociones propias?|Corporal.|Intrapersonal.|Interpersonal.|Verbal.|1
+¿Cuál es un requisito clave para considerar inteligente a una IA?|Saber dibujar.|Mejorar con el tiempo.|Usar Java.|Conectarse a redes sociales.|1
+La inteligencia artificial se define como…|Un sistema experto basado en reglas fijas.|Algoritmos que permiten aprender y razonar.|Software que solo ejecuta instrucciones.|Hardware de alto rendimiento.|1
+El aprendizaje profundo destaca por…|Funcionar sin datos.|Requerir pocas capas de procesamiento.|Manejar grandes volúmenes de información.|No necesitar entrenamiento.|2
+¿Qué caracteriza a la inteligencia humana según Gardner?|Es medible solo con el CI.|Es fija y no se desarrolla.|Incluye múltiples capacidades cognitivas.|Solo depende del lenguaje.|2
+¿Qué tipo de IA encontramos en un software de reconocimiento facial?|IA fuerte.|IA estrecha.|IA consciente.|IA general.|1
+¿Cuál es un hito en la evolución de la IA?|La aparición de impresoras 3D.|El desarrollo de PageRank.|La llegada de redes sociales.|La creación de Windows.|1
+¿Qué tipo de inteligencia artificial se centra en tareas concretas, como los asistentes de voz?|IA general.|IA débil.|IA empática.|IA generativa.|1
+¿Qué principio ético es clave en el desarrollo de la inteligencia artificial?|La confidencialidad de los algoritmos frente a los usuarios.|La transparencia y ausencia de sesgos en la toma de decisiones.|El secretismo absoluto de los modelos de aprendizaje.|La prioridad de la automatización sobre la seguridad.|1
+¿Qué permite a los móviles mejorar fotos automáticamente?|Machine learning.|Realidad virtual.|Blockchain.|Edge computing.|0
+Las redes sociales usan IA para…|Instalar aplicaciones en el móvil.|Recomendar contenido al usuario.|Reducir el tamaño del dispositivo.|Cambiar el idioma del sistema.|1
+¿Qué sector utiliza IA para diagnósticos médicos?|Agricultura.|Educación primaria.|Sanidad.|Videojuegos.|2
+¿Qué tecnología permite a Netflix recomendar series?|Impresión 3D.|IA y análisis de datos.|Realidad aumentada.|Biometría.|1
+El reconocimiento facial combina IA con…|Biometría.|Impresión 3D.|IoT.|Realidad virtual.|0
+¿Qué ventaja aporta la IA en logística?|Hacer paquetes más grandes.|Optimizar rutas y reducir tiempos.|Eliminar vehículos.|Sustituir totalmente a los conductores.|1
+En videojuegos, la IA permite…|Reducir gráficos.|Ajustar la dificultad al jugador.|Desactivar funciones.|Limitar el número de partidas.|1
+En el sector financiero, la IA se usa para…|Crear moneda en papel.|Detectar fraudes.|Aumentar el precio de productos.|Eliminar tarjetas de crédito.|1
+Una IA generativa puede…|Diseñar muebles físicos sin instrucciones.|Crear contenido nuevo como imágenes o textos.|Medir radiación.|Traducir solo idiomas antiguos.|1
+¿Qué combinación potencia la fabricación aditiva?|IA y machine learning.|IA e impresión 3D.|IA y teléfonos móviles.|IA y redes sociales.|1
+La biometría multimodal utiliza…|Solo huellas dactilares.|Solo reconocimiento facial.|Varias señales biométricas simultáneamente.|Señales de radio exclusivamente.|2
+La biometría comportamental analiza…|Solo el iris.|Patrones de comportamiento como caminar.|La edad del usuario.|Objetos que rodean al usuario.|1
+La IA aplicada a la realidad aumentada permite…|Pintar paredes de forma automática.|Añadir información digital al entorno real.|Aumentar la memoria física del móvil.|Crear sensores biométricos.|1
+La realidad virtual con IA puede servir para…|Simular entornos de aprendizaje inmersivos.|Acelerar descargas de Internet.|Crear nuevos sistemas operativos.|Guardar datos en la nube.|0
+El IoT junto con IA permite…|Crear juegos sin gráficos.|Automatizar procesos según datos.|Evitar el uso de sensores.|Hacer redes sociales más lentas.|1
+¿Qué utilidad tiene la IA para recursos humanos?|Reducir el número de trabajadores.|Seleccionar candidatos cualificados.|Eliminar nóminas.|Cambiar contratos automáticamente.|1
+Los robots que reconocen emociones utilizan…|Deep learning.|Blockchain.|Realidad aumentada.|Redes sociales.|0
+La IA creativa puede…|Generar obras de arte originales.|Sustituir museos.|Diseñar leyes.|Crear hardware.|0
+Una IA empática busca…|Controlar dispositivos IoT.|Interpretar emociones humanas.|Producir energía.|Modificar algoritmos de red.|1
+Una ventaja de combinar IA y blockchain es…|Reducir la calidad de datos.|Mejorar la trazabilidad y seguridad.|Limitar accesos a la nube.|Evitar aprendizaje automático.|1
+¿Qué aplicación combina la inteligencia artificial con la realidad virtual?|Chiara, simulador de hablar en público.|Paro, la foca terapéutica.|Google Maps.|Spotify.|0
+¿Qué ventaja aporta la impresión 3D combinada con la inteligencia artificial?|Eliminar el uso de materiales físicos.|Acelerar la fabricación y personalizar productos.|Sustituir completamente al diseño CAD.|Evitar el uso de energía eléctrica en los procesos.|1`;
+
+const QUESTIONS = RAW.split('\n').map(line => {
+  const p = line.split('|');
+  return { q: p[0], opts: p.slice(1, 5), answer: parseInt(p[5], 10) };
+});
+const ORIGINAL = JSON.parse(JSON.stringify(QUESTIONS));
+
+const LETTERS   = ['A','B','C','D'];
+let   state     = {};
+
+function buildQuiz() {
+  const container = document.getElementById('quiz-container');
+  container.innerHTML = '';
+
+  QUESTIONS.forEach((q, i) => {
+    const card = document.createElement('div');
+    card.className   = 'card';
+    card.id          = `card-${i}`;
+    card.dataset.index = i;
+    card.dataset.state = 'unanswered';
+
+    card.innerHTML = `
+      <div class="card-header">
+        <span class="q-num">#${String(i+1).padStart(2,'0')}</span>
+        <span class="q-text">${escHtml(q.q)}</span>
+        <span class="status-icon" id="icon-${i}"></span>
+      </div>
+      <div class="options" id="opts-${i}"></div>
+      <div class="card-footer">
+        <button class="submit-btn" id="btn-${i}" onclick="submitCard(${i})" disabled>Comprobar</button>
+        <span class="feedback" id="fb-${i}"></span>
+      </div>
+      <div class="print-answer">✓ Respuesta correcta: ${LETTERS[q.answer]}. ${escHtml(q.opts[q.answer])}</div>
+    `;
+
+    const optsDiv = card.querySelector(`#opts-${i}`);
+    q.opts.forEach((opt, j) => {
+      const label = document.createElement('label');
+      label.className = 'option';
+      label.id        = `opt-${i}-${j}`;
+      label.innerHTML = `
+        <input type="radio" name="q${i}" value="${j}">
+        <span class="opt-letter">${LETTERS[j]}</span>
+        <span class="opt-text">${escHtml(opt)}</span>
+      `;
+      label.addEventListener('click', () => selectOption(i, j));
+      optsDiv.appendChild(label);
+    });
+
+    container.appendChild(card);
+    document.getElementById(`opt-${i}-${q.answer}`).classList.add('print-correct');
+  });
+
+  updateStats();
+}
+
+function escHtml(s) {
+  return String(s)
+    .replace(/&/g,'&amp;').replace(/</g,'&lt;')
+    .replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+function selectOption(qIdx, optIdx) {
+  if (state[qIdx]?.submitted) return;
+  const prev = state[qIdx]?.selected;
+  state[qIdx] = state[qIdx] || { selected: null, submitted: false };
+  state[qIdx].selected = optIdx;
+
+  if (prev !== null && prev !== undefined)
+    document.getElementById(`opt-${qIdx}-${prev}`)?.classList.remove('selected');
+
+  document.getElementById(`opt-${qIdx}-${optIdx}`).classList.add('selected');
+  document.getElementById(`btn-${qIdx}`).disabled = false;
+}
+
+function submitCard(qIdx) {
+  if (state[qIdx]?.submitted) return;
+  const sel = state[qIdx]?.selected;
+  if (sel === null || sel === undefined) return;
+
+  state[qIdx].submitted = true;
+  const correct   = QUESTIONS[qIdx].answer;
+  const isCorrect = sel === correct;
+  const card      = document.getElementById(`card-${qIdx}`);
+  const fb        = document.getElementById(`fb-${qIdx}`);
+  const icon      = document.getElementById(`icon-${qIdx}`);
+  const btn       = document.getElementById(`btn-${qIdx}`);
+
+  card.querySelectorAll('.option').forEach(o => o.classList.add('locked'));
+  document.getElementById(`opt-${qIdx}-${correct}`).classList.add('correct-opt');
+
+  if (isCorrect) {
+    card.classList.add('answered-correct');
+    card.dataset.state = 'correct';
+    icon.textContent   = '✓';
+    icon.style.color   = 'var(--correct)';
+    fb.textContent     = '¡Correcto!';
+    fb.className       = 'feedback correct';
+    fb.style.display   = 'inline';
+  } else {
+    document.getElementById(`opt-${qIdx}-${sel}`).classList.remove('selected');
+    document.getElementById(`opt-${qIdx}-${sel}`).classList.add('wrong-opt');
+    card.classList.add('answered-wrong');
+    card.dataset.state = 'wrong';
+    icon.textContent   = '✗';
+    icon.style.color   = 'var(--wrong)';
+    fb.textContent     = `Incorrecta · Correcta: ${LETTERS[correct]}`;
+    fb.className       = 'feedback wrong';
+    fb.style.display   = 'inline';
+  }
+
+  btn.disabled    = true;
+  btn.textContent = isCorrect ? '✓ Correcto' : '✗ Incorrecto';
+  updateStats();
+}
+
+function submitAll() {
+  QUESTIONS.forEach((_, i) => {
+    const s = state[i];
+    if (s && !s.submitted && s.selected !== null && s.selected !== undefined)
+      submitCard(i);
+  });
+}
+
+function resetAll() {
+  state = {};
+  buildQuiz();
+  filterCards('all', document.querySelector('[data-filter="all"]'));
+}
+
+function updateStats() {
+  const total = QUESTIONS.length;
+  let answered = 0, correct = 0, wrong = 0;
+
+  Object.entries(state).forEach(([k, s]) => {
+    if (!s.submitted) return;
+    answered++;
+    if (s.selected === QUESTIONS[parseInt(k)].answer) correct++;
+    else wrong++;
+  });
+
+  document.getElementById('sc-answered').textContent = answered;
+  document.getElementById('sc-correct').textContent  = correct;
+  document.getElementById('sc-wrong').textContent    = wrong;
+  document.getElementById('sc-grade').textContent    =
+    answered > 0 ? ((correct / total) * 10).toFixed(1) + '/10' : '—';
+  document.getElementById('progress-bar').style.width =
+    ((answered / total) * 100) + '%';
+}
+
+function showSummary() {
+  const total = QUESTIONS.length;
+  let correct  = 0;
+  let answered = 0;
+
+  Object.entries(state).forEach(([k, s]) => {
+    if (!s.submitted) return;
+    answered++;
+    if (s.selected === QUESTIONS[parseInt(k)].answer) correct++;
+  });
+
+  document.getElementById('modal-score').textContent = ((correct / total) * 10).toFixed(1) + '/10';
+  document.getElementById('modal-sub').innerHTML =
+    `<b>${correct}</b> respuestas correctas de <b>${total}</b> · ${answered} respondidas`;
+  document.getElementById('modal-overlay').classList.add('show');
+}
+
+function closeModal() {
+  document.getElementById('modal-overlay').classList.remove('show');
+}
+
+function filterCards(filter, btn) {
+  document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  document.querySelectorAll('.card').forEach(card => {
+    const s = card.dataset.state;
+    if      (filter === 'all')        card.classList.remove('hidden');
+    else if (filter === 'unanswered') card.classList.toggle('hidden', s !== 'unanswered');
+    else if (filter === 'correct')    card.classList.toggle('hidden', s !== 'correct');
+    else if (filter === 'wrong')      card.classList.toggle('hidden', s !== 'wrong');
+  });
+}
+
+/* ── Extras de la copia local ─────────────────────────── */
+// Baraja el orden de las preguntas y el de las opciones de cada una.
+// Las preguntas con opciones tipo "todas las anteriores" o "ninguna" conservan el orden de opciones.
+function shuffleQuiz() {
+  const fixed = /anteriores|ninguna|todas las|ambas|a y b|b y c/i;
+  const sh = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } };
+  sh(QUESTIONS);
+  QUESTIONS.forEach(q => {
+    if (q.opts.some(t => fixed.test(t))) return;
+    const c = q.opts[q.answer];
+    sh(q.opts);
+    q.answer = q.opts.indexOf(c);
+  });
+  resetAll();
+}
+
+function originalOrder() {
+  QUESTIONS.splice(0, QUESTIONS.length, ...JSON.parse(JSON.stringify(ORIGINAL)));
+  resetAll();
+}
+
+document.getElementById('modal-overlay').addEventListener('click', function(e) {
+  if (e.target === this) closeModal();
+});
+
+shuffleQuiz();
+</script>
+
+</body>
+</html>
