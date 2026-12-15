@@ -79,6 +79,19 @@
             <span class="flex-1">DASP</span>
             <ExternalLink :size="18" class="text-slate-300" />
           </a>
+
+          <!-- Página de prueba (archivo en public/): se abre en una pestaña nueva -->
+          <a
+            href="/index_v3.html"
+            target="_blank"
+            rel="noopener"
+            @click="$emit('cerrar')"
+            class="w-full h-14 px-3 rounded-xl flex items-center gap-3 text-left font-bold text-slate-800 active:bg-slate-100"
+          >
+            <FlaskConical :size="22" class="text-slate-500" />
+            <span class="flex-1">DASP</span>
+            <ExternalLink :size="18" class="text-slate-300" />
+          </a>
         </nav>
 
         <!-- Cerrar sesión -->

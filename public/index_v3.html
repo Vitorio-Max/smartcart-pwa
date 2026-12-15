@@ -1,0 +1,1316 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover">
+<meta name="theme-color" content="#0f172a">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Digitalización Master - Versión Móvil Offline</title>
+<style>
+  :root {
+    --bg: #0f172a;
+    --surface: #1e293b;
+    --surface-alt: #162238;
+    --border: #334155;
+    --text: #f1f5f9;
+    --muted: #94a3b8;
+    --primary: #38bdf8;
+    --primary-dark: #0284c7;
+    --primary-soft: rgba(56, 189, 248, 0.14);
+    --success: #22c55e;
+    --success-soft: rgba(34, 197, 94, 0.18);
+    --danger: #ef4444;
+    --danger-soft: rgba(239, 68, 68, 0.18);
+    --warning: #f59e0b;
+    --warning-soft: rgba(245, 158, 11, 0.18);
+    --radius: 16px;
+    --radius-sm: 12px;
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  html {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    font-size: 16px;
+  }
+
+  body {
+    min-height: 100dvh;
+    display: flex;
+    flex-direction: column;
+    line-height: 1.5;
+    padding-bottom: calc(76px + env(safe-area-inset-bottom));
+  }
+
+  /* Header móvil fijo arriba */
+  header {
+    position: sticky;
+    top: 0;
+    z-index: 40;
+    background: rgba(15, 23, 42, 0.96);
+    backdrop-filter: blur(10px);
+    border-bottom: 1px solid var(--border);
+    padding: 10px 14px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    cursor: pointer;
+    min-width: 0;
+  }
+
+  .brand-logo {
+    width: 38px;
+    height: 38px;
+    border-radius: 12px;
+    background: linear-gradient(135deg, #0284c7, #1d4ed8);
+    color: #fff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 18px;
+    flex-shrink: 0;
+  }
+
+  .brand-text {
+    min-width: 0;
+  }
+
+  h1 {
+    font-size: 16px;
+    font-weight: 800;
+    color: var(--text);
+    line-height: 1.15;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  h1 span {
+    color: var(--primary);
+  }
+
+  .subtitle {
+    font-size: 11px;
+    color: var(--muted);
+    margin-top: 2px;
+  }
+
+  .header-actions {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-shrink: 0;
+  }
+
+  .progress-pill {
+    background: var(--primary-soft);
+    border: 1px solid rgba(56, 189, 248, 0.35);
+    color: var(--primary);
+    padding: 6px 10px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 700;
+    white-space: nowrap;
+  }
+
+  .icon-btn {
+    min-width: 40px;
+    min-height: 40px;
+    border-radius: 12px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--muted);
+    font-size: 15px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+  }
+
+  .icon-btn:active {
+    background: var(--danger-soft);
+    color: #fca5a5;
+  }
+
+  /* Barra de navegación inferior para pulgar */
+  .bottom-nav {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    z-index: 50;
+    background: rgba(15, 23, 42, 0.98);
+    backdrop-filter: blur(12px);
+    border-top: 1px solid var(--border);
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    padding: 6px 6px calc(6px + env(safe-area-inset-bottom));
+    gap: 4px;
+    box-shadow: 0 -4px 16px rgba(0, 0, 0, 0.35);
+  }
+
+  .mob-btn {
+    border: none;
+    background: transparent;
+    color: var(--muted);
+    border-radius: 12px;
+    padding: 6px 2px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    font-size: 11px;
+    font-weight: 600;
+    cursor: pointer;
+    min-height: 52px;
+    font-family: inherit;
+  }
+
+  .mob-btn .nav-ico {
+    font-size: 18px;
+    line-height: 1;
+  }
+
+  .mob-btn.active {
+    background: var(--primary-soft);
+    color: var(--primary);
+    font-weight: 800;
+  }
+
+  /* Contenedor principal */
+  main {
+    width: 100%;
+    max-width: 780px;
+    margin: 0 auto;
+    padding: 14px 12px 24px;
+    flex: 1;
+  }
+
+  .section { display: none; }
+  .section.active { display: block; animation: fadeIn 0.2s ease-out; }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(4px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* Controles táctiles */
+  .controls {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 14px;
+    margin-bottom: 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .controls-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  input[type="text"], select, textarea {
+    width: 100%;
+    min-height: 44px;
+    background: var(--bg);
+    color: var(--text);
+    border: 1px solid var(--border);
+    padding: 10px 12px;
+    border-radius: var(--radius-sm);
+    font-size: 15px;
+    font-family: inherit;
+  }
+
+  input[type="text"]:focus, select:focus, textarea:focus {
+    outline: 2px solid var(--primary);
+    border-color: var(--primary);
+  }
+
+  .btn {
+    min-height: 42px;
+    background: var(--primary-dark);
+    color: #fff;
+    border: 1px solid transparent;
+    padding: 9px 14px;
+    border-radius: var(--radius-sm);
+    cursor: pointer;
+    font-weight: 700;
+    font-size: 13px;
+    font-family: inherit;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    flex: 1;
+  }
+
+  .btn:active {
+    transform: scale(0.98);
+  }
+
+  .btn-outline {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    color: var(--text);
+  }
+
+  .btn-outline.active-filter {
+    background: var(--danger);
+    border-color: var(--danger);
+    color: #fff;
+  }
+
+  .btn-success {
+    background: var(--success);
+    color: #052e16;
+  }
+
+  .stats-bar {
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+    font-size: 12.5px;
+    color: var(--muted);
+    margin-bottom: 14px;
+    padding: 0 2px;
+  }
+
+  .stats-bar span strong { color: var(--text); }
+
+  /* Tarjetas */
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 15px;
+    margin-bottom: 12px;
+  }
+
+  .card.priority { border-left: 4px solid var(--warning); }
+  .card.mastered { border-left: 4px solid var(--success); opacity: 0.9; }
+
+  .badge {
+    display: inline-block;
+    padding: 3px 8px;
+    border-radius: 6px;
+    font-size: 11px;
+    font-weight: 800;
+    margin-right: 6px;
+    background: #334155;
+    color: var(--primary);
+  }
+
+  .badge-warn { background: var(--warning-soft); color: var(--warning); }
+  .badge-ok { background: var(--success-soft); color: #86efac; }
+
+  .q-title {
+    font-size: 15.5px;
+    font-weight: 700;
+    margin: 8px 0 12px;
+    line-height: 1.4;
+  }
+
+  /* Opciones Test táctiles */
+  .options {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .opt-btn {
+    width: 100%;
+    min-height: 48px;
+    text-align: left;
+    background: var(--bg);
+    color: var(--text);
+    border: 1px solid var(--border);
+    padding: 11px 12px;
+    border-radius: var(--radius-sm);
+    cursor: pointer;
+    font-size: 14px;
+    font-family: inherit;
+    line-height: 1.35;
+    transition: 0.12s;
+  }
+
+  .opt-btn:active:not(:disabled) {
+    border-color: var(--primary);
+    background: var(--surface-alt);
+  }
+
+  .opt-btn.correct {
+    background: var(--success-soft);
+    border-color: var(--success);
+    color: #86efac;
+    font-weight: 600;
+  }
+
+  .opt-btn.wrong {
+    background: var(--danger-soft);
+    border-color: var(--danger);
+    color: #fca5a5;
+  }
+
+  .dev-answer {
+    background: #0b1220;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 13px;
+    margin-top: 10px;
+    font-size: 13.5px;
+    line-height: 1.55;
+    white-space: pre-line;
+  }
+
+  .dev-answer.hidden { display: none; }
+
+  /* Tablas con scroll horizontal en móvil */
+  .table-wrap {
+    width: 100%;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    margin: 12px 0;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+  }
+
+  table {
+    width: 100%;
+    min-width: 520px;
+    border-collapse: collapse;
+    font-size: 12.5px;
+  }
+
+  th, td {
+    border-bottom: 1px solid var(--border);
+    border-right: 1px solid var(--border);
+    padding: 8px 9px;
+    text-align: left;
+  }
+
+  th {
+    background: #0b1220;
+    color: var(--primary);
+    font-weight: 700;
+  }
+
+  textarea {
+    min-height: 96px;
+    margin-top: 8px;
+  }
+
+  .score-box {
+    background: linear-gradient(135deg, #1e293b, #0f172a);
+    border: 2px solid var(--primary);
+    border-radius: var(--radius);
+    padding: 16px;
+    text-align: center;
+    margin-bottom: 16px;
+  }
+
+  .score-num {
+    font-size: 2.1rem;
+    font-weight: 800;
+    color: var(--primary);
+    margin: 4px 0;
+  }
+
+  .check-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 11px 6px;
+    border-bottom: 1px solid var(--border);
+    font-size: 13.5px;
+    line-height: 1.4;
+  }
+
+  .check-item:last-child { border-bottom: none; }
+
+  .check-item input {
+    margin-top: 3px;
+    width: 18px;
+    height: 18px;
+    accent-color: var(--primary);
+    flex-shrink: 0;
+  }
+
+  .hidden { display: none !important; }
+
+  /* Modal & Toast */
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(2, 6, 23, 0.75);
+    z-index: 70;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+  }
+
+  .modal-box {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 20px;
+    max-width: 390px;
+    width: 100%;
+  }
+
+  #toast {
+    position: fixed;
+    bottom: calc(84px + env(safe-area-inset-bottom));
+    left: 50%;
+    transform: translateX(-50%) translateY(24px);
+    background: #0284c7;
+    color: #fff;
+    padding: 10px 16px;
+    border-radius: 999px;
+    font-size: 13px;
+    font-weight: 700;
+    opacity: 0;
+    pointer-events: none;
+    transition: all 0.25s ease;
+    z-index: 80;
+    white-space: nowrap;
+  }
+
+  #toast.show {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="brand" onclick="switchTab('desarrollo')">
+    <div class="brand-logo">💻</div>
+    <div class="brand-text">
+      <h1>Digitalización <span>100%</span></h1>
+      <div class="subtitle">180 Test + Desarrollo + DISTRINOVA</div>
+    </div>
+  </div>
+  <div class="header-actions">
+    <span class="progress-pill" id="header-progress-badge">0% Dominado</span>
+    <button class="icon-btn" onclick="openResetModal()" title="Reiniciar progreso">🔄</button>
+  </div>
+</header>
+
+<main>
+  <!-- SECCIÓN DESARROLLO -->
+  <section id="sec-desarrollo" class="section active">
+    <div class="controls">
+      <input type="text" id="dev-search" placeholder="🔍 Buscar (DISTRINOVA, IT, Cloud, 5V, IA...)" oninput="renderDev()">
+      <select id="dev-filter" onchange="renderDev()">
+        <option value="all">Todas las preguntas (14)</option>
+        <option value="clave">⭐ Claves del Examen (8 temas)</option>
+        <option value="UF1-UF2">UF1 - UF2 (Digitalización y THD)</option>
+        <option value="UF3-UF4">UF3 - UF4 (Transformación y Cloud)</option>
+        <option value="UF5-UF6">UF5 - UF6 (Empresa y Big Data)</option>
+        <option value="UF7-UF8">UF7 - UF8 (Inteligencia Artificial)</option>
+      </select>
+      <button class="btn btn-outline" onclick="toggleAllFlashcards()">🙈 Modo Flashcard (Ocultar/Mostrar)</button>
+    </div>
+    <div class="stats-bar" id="dev-stats"></div>
+    <div id="dev-list"></div>
+  </section>
+
+  <!-- SECCIÓN TIPO TEST -->
+  <section id="sec-test" class="section">
+    <div class="controls">
+      <input type="text" id="test-search" placeholder="🔍 Buscar en las 180 preguntas..." oninput="renderTest()">
+      <select id="test-uf" onchange="renderTest()">
+        <option value="all">Todas las unidades (180)</option>
+        <option value="UF1-UF2">UF1 - UF2 (#01 - #46)</option>
+        <option value="UF3-UF4">UF3 - UF4 (#47 - #95)</option>
+        <option value="UF5-UF6">UF5 - UF6 (#96 - #141)</option>
+        <option value="UF7-UF8">UF7 - UF8 (#142 - #180)</option>
+      </select>
+      <div class="controls-row">
+        <button class="btn btn-outline" id="btn-only-wrong" onclick="toggleWrongFilter()">⚠️ Falladas (0)</button>
+        <button class="btn" onclick="shuffleTest()">🔀 Mezclar</button>
+        <button class="btn btn-outline" onclick="resetTest()">↺ Limpiar</button>
+      </div>
+    </div>
+    <div class="stats-bar" id="test-stats"></div>
+    <div id="test-list"></div>
+  </section>
+
+  <!-- SECCIÓN SIMULACRO -->
+  <section id="sec-simulacro" class="section">
+    <div class="controls">
+      <label style="font-size:13px; color:var(--muted); display:block;">Penalización por fallo en test:
+        <select id="sim-penalty" style="margin-top:6px;">
+          <option value="0">Sin penalización (0)</option>
+          <option value="0.08" selected>-0,08 pts por fallo</option>
+          <option value="0.10">-0,10 pts por fallo</option>
+        </select>
+      </label>
+      <div class="controls-row">
+        <button class="btn" onclick="generateSimulacro()">🎲 Nuevo Simulacro</button>
+        <button class="btn btn-success" onclick="gradeSimulacro()">✅ Corregir</button>
+      </div>
+    </div>
+    <div id="sim-result"></div>
+    <div id="sim-container"></div>
+  </section>
+
+  <!-- SECCIÓN ESQUEMA Y DISTRINOVA -->
+  <section id="sec-distrinova" class="section">
+    <div class="card priority">
+      <span class="badge badge-warn">GUION DEL PROFESOR</span>
+      <div class="q-title">Checklist de Temas Clave para Desarrollo</div>
+      <div id="checklist-box"></div>
+    </div>
+
+    <div class="card">
+      <span class="badge">CASO PRÁCTICO EXAMEN</span>
+      <div class="q-title">Ficha Completa: DISTRINOVA S.L. (Situación Inicial, 1ª y 2ª Etapa)</div>
+      <p style="font-size:13.5px; line-height:1.45;"><strong>Perfil de la empresa:</strong> Distribución B2B de material de oficina y papelería corporativa (18 años de antigüedad), <strong>12 trabajadores</strong> (2 Administración, 3 Ventas, 4 Almacén, 2 Reparto, 1 Dirección), <strong>240 clientes activos</strong>, ~35 pedidos/día (<strong>700 pedidos/mes</strong>) y <strong>1.200 referencias</strong>. <strong>Sin departamento IT propio.</strong></p>
+      <p style="margin-top:8px; font-size:13.5px; line-height:1.45;"><strong>Problemas de partida (antes de digitalizar):</strong> Pedidos recibidos por teléfono y correo electrónico transcritos a mano (15 h/semana), hojas de cálculo desconectadas entre ventas y almacén, 8% de pedidos con incidencias, 20 descuadres de inventario al mes, 6% de retrasos por roturas de stock e informes de dirección esporádicos.</p>
+      <p style="margin-top:8px; font-size:13.5px; line-height:1.45;"><strong>Restricciones y requisitos obligatorios:</strong> Inversión inicial máx. <strong>12.000 €</strong> | Gasto recurrente máx. <strong>350 €/mes</strong> | Plazo máx. <strong>6 meses</strong> | Formación obligatoria del personal: <strong>1.200 €</strong> | Ciberseguridad y backups (<strong>S05</strong>) obligatoria.</p>
+      
+      <h4 style="margin:14px 0 6px; color: var(--primary); font-size:14.5px;">Catálogo de Soluciones Evaluadas (1ª Etapa):</h4>
+      <div class="table-wrap"><table>
+        <thead>
+          <tr><th>Código</th><th>Solución</th><th>Coste Inicial</th><th>Mensual</th><th>Requisitos</th><th>Decisión 1ª Etapa</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>S01</td><td>Gestión centralizada de pedidos (SaaS)</td><td>2.700 €</td><td>70 €/mes</td><td>Ninguno</td><td>✅ Implantada</td></tr>
+          <tr><td>S02</td><td>Sistema cloud de inventario</td><td>2.300 €</td><td>60 €/mes</td><td>Ninguno</td><td>✅ Implantada</td></tr>
+          <tr><td>S03</td><td>Portal B2B para pedidos de clientes</td><td>3.200 €</td><td>85 €/mes</td><td>S01 y S02</td><td>⏳ Reservada 2ª etapa</td></tr>
+          <tr><td>S04</td><td>Gestión digital de facturación</td><td>1.400 €</td><td>40 €/mes</td><td>Ninguno</td><td>✅ Implantada</td></tr>
+          <tr><td>S05</td><td>Seguridad, control accesos y backups</td><td>900 €</td><td>25 €/mes</td><td>Obligatoria</td><td>✅ Implantada</td></tr>
+          <tr><td>S06</td><td>Cuadro de mando empresarial (BI)</td><td>1.250 €</td><td>30 €/mes</td><td>S01 y S02</td><td>✅ Implantada</td></tr>
+          <tr><td>S07</td><td>Asistente de IA atención al cliente</td><td>2.200 €</td><td>90 €/mes</td><td>S03</td><td>❌ Descartada (sin S03)</td></tr>
+          <tr><td>S08</td><td>Lectores de códigos de barras</td><td>1.700 €</td><td>20 €/mes</td><td>S02</td><td>✅ Implantada</td></tr>
+          <tr><td>S09</td><td>Herramienta de optimización de rutas</td><td>1.600 €</td><td>40 €/mes</td><td>Ninguno</td><td>❌ No prioritaria (solo 2 repartidores)</td></tr>
+        </tbody>
+      </table></div>
+      <p style="font-size:13.5px; line-height:1.45; margin-top:8px;"><strong>Justificación económica 1ª etapa:</strong> Soluciones (2.700 + 2.300 + 1.400 + 900 + 1.250 + 1.700 = 10.250 €) + Formación obligatoria (1.200 €) = <strong>11.450 €</strong> (remanente: 550 €). Gasto mensual: 70 + 60 + 40 + 25 + 30 + 20 = <strong>245 €/mes</strong> (margen disponible: <strong>105 €/mes</strong>).</p>
+
+      <h4 style="margin:16px 0 8px; color: var(--primary); font-size:14.5px;">Evaluación de Resultados a los 6 Meses (700 pedidos/mes):</h4>
+      <div class="table-wrap"><table>
+        <thead>
+          <tr><th>Indicador</th><th>Inicial</th><th>Objetivo 6m</th><th>Resultado 6m</th><th>Diagnóstico y Causa</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>Pedidos con incidencias</td><td>8%</td><td>Máx. 3%</td><td>28/700 = <strong>4,0%</strong></td><td>⚠️ No cumplido: errores al transcribir pedidos de teléfono/email.</td></tr>
+          <tr><td>Registro manual de pedidos</td><td>15 h/sem</td><td>Máx. 5 h/sem</td><td><strong>5 h/sem</strong></td><td>✅ Cumplido gracias a S01 y S04.</td></tr>
+          <tr><td>Descuadres de inventario</td><td>20/mes</td><td>Máx. 5/mes</td><td><strong>6/mes</strong></td><td>⚠️ Casi cumplido: operarios registran entradas/salidas con retraso.</td></tr>
+          <tr><td>Retrasos por falta de stock</td><td>6%</td><td>Máx. 2%</td><td>21/700 = <strong>3,0%</strong></td><td>⚠️ No cumplido: retrasos de proveedores y falta de alertas de stock mínimo.</td></tr>
+          <tr><td>Informes de seguimiento</td><td>Esporádicos</td><td>Semanales</td><td><strong>Semanales</strong></td><td>✅ Cumplido gracias al Cuadro de Mando S06.</td></tr>
+        </tbody>
+      </table></div>
+
+      <h4 style="margin:16px 0 8px; color: var(--warning); font-size:14.5px;">Plan de Acción Completo para la 2ª Etapa (Hoja de Ruta Examen):</h4>
+      <div class="dev-answer" style="margin-top:6px;"><strong>1. Mejoras organizativas y de procesos (coste 0 €, prioridad inmediata):</strong>
+• Almacén (reducir descuadres de 6 a ≤ 5/mes): Refuerzo práctico del uso de lectores S08 en tiempo real en cada recepción y picking, prohibiendo anotaciones en papel diferidas.
+• Compras y stock (reducir retrasos del 3% al ≤ 2%): Configurar alertas automáticas de stock mínimo en S02 para las referencias de alta rotación y evaluar tiempos de entrega de proveedores con S06.
+• Seguridad y control (S05): Realizar simulacros periódicos de restauración de backups y revisar permisos por rol.
+
+<strong>2. Nueva inversión tecnológica recomendada (S03 - Portal B2B):</strong>
+• Solución elegida: <strong>S03 Portal B2B para pedidos de clientes</strong> (3.200 € inversión inicial | 85 €/mes).
+• Viabilidad técnica y económica: Cumple los requisitos previos (S01 y S02 ya operativos) y su cuota de 85 €/mes encaja dentro del margen mensual sobrante (105 €/mes → total pasaría a 330 €/mes ≤ 350 €/mes).
+• Impacto directo: Permite que los 240 clientes realicen pedidos directos online viendo stock real, eliminando la transcripción manual, bajando las incidencias por debajo del 3% y liberando horas comerciales.
+• Por qué NO elegir S07 ni S09 ahora: S07 (IA atención al cliente, 90 €/mes) requiere implantar antes S03 y dispararía el gasto mensual; S09 (rutas, 40 €/mes) no resuelve los problemas críticos de stock e incidencias para una flota de solo 2 vehículos.</div>
+    </div>
+  </section>
+</main>
+
+<!-- Barra Inferior Fija para Móvil -->
+<nav class="bottom-nav">
+  <button class="mob-btn active" id="nav-desarrollo" onclick="switchTab('desarrollo', this)">
+    <span class="nav-ico">📖</span>
+    <span>Desarrollo</span>
+  </button>
+  <button class="mob-btn" id="nav-test" onclick="switchTab('test', this)">
+    <span class="nav-ico">✅</span>
+    <span>Test (180)</span>
+  </button>
+  <button class="mob-btn" id="nav-simulacro" onclick="switchTab('simulacro', this)">
+    <span class="nav-ico">🎓</span>
+    <span>Simulacro</span>
+  </button>
+  <button class="mob-btn" id="nav-distrinova" onclick="switchTab('distrinova', this)">
+    <span class="nav-ico">🏢</span>
+    <span>DISTRINOVA</span>
+  </button>
+</nav>
+
+<!-- Modal Reinicio -->
+<div id="reset-modal" class="modal-backdrop hidden">
+  <div class="modal-box">
+    <h3 style="margin-bottom:8px; font-size:17px; color:#fca5a5;">⚠️ ¿Reiniciar todo el progreso?</h3>
+    <p style="margin-bottom:16px; font-size:13.5px; color:var(--muted);">
+      Se borrarán las preguntas dominadas, respuestas del test y el checklist de DISTRINOVA guardados en el navegador.
+    </p>
+    <div class="controls-row">
+      <button class="btn btn-outline" onclick="closeResetModal()">Cancelar</button>
+      <button class="btn" style="background:var(--danger);" onclick="confirmResetAll()">Sí, borrar todo</button>
+    </div>
+  </div>
+</div>
+
+<!-- Notificación Toast -->
+<div id="toast"><span id="toast-msg">Listo</span></div>
+
+<script>
+
+const DEV_QUESTIONS = [
+  {
+    id: 'D1', uf: 'clave', priority: true,
+    q: '1. [CLAVE EXAMEN - DISTRINOVA] Analiza los resultados de DISTRINOVA S.L. a los 6 meses: ¿qué objetivos se han cumplido, cuáles no, por qué ocurren las incidencias y qué propondrías para la 2ª etapa?',
+    a: `• PRESUPUESTO 1ª ETAPA: Se implantaron S01, S02, S04, S05, S06 y S08 + formación (1.200 €). Coste inicial: 11.450 € (límite 12.000 €) y coste mensual: 245 €/mes (límite 350 €/mes).
+• OBJETIVOS CUMPLIDOS:
+  1. Tiempo de registro manual: bajó de 15 h/sem a 5 h/sem (Cumplido).
+  2. Informes de seguimiento: pasaron de esporádicos a semanales gracias al Cuadro de Mando S06 (Cumplido).
+• OBJETIVOS NO CUMPLIDOS Y CAUSAS:
+  1. Pedidos con incidencias: 28 de 700 = 4% (objetivo ≤ 3%). Sigue habiendo errores porque los pedidos entran por teléfono/email y se transcriben manualmente.
+  2. Descuadres de inventario: 6 al mes (objetivo ≤ 5/mes). Aunque hay lectores S08 y cloud S02, algunos operarios registran movimientos con retraso.
+  3. Retrasos por falta de existencias: 21 de 700 = 3% (objetivo ≤ 2%). Proveedores entregan tarde y no hay previsión de reposición.
+• PROPUESTAS PARA LA 2ª ETAPA (Priorizando procesos antes que más gasto):
+  1. Medidas organizativas sin coste: Refuerzo práctico de formación en almacén para escanear en tiempo real, protocolos de control de proveedores/stock de seguridad y auditorías periódicas de copias de seguridad (S05).
+  2. Nueva tecnología recomendada: Implantar S03 Portal B2B (3.200 € inicial, 85 €/mes; cumple requisitos S01+S02 y cabe en el margen mensual restante de 105 €/mes) para que los 240 clientes hagan pedidos directos sin errores de transcripción ni carga manual.`
+  },
+  {
+    id: 'D2', uf: 'clave', priority: true,
+    q: '2. [CLAVE EXAMEN] Diferencias entre tecnologías IT (Tecnologías de la Información) y OT (Tecnologías de la Operación) y qué aporta su convergencia.',
+    a: `• Tecnologías IT (Information Technology): Se encargan de almacenar, procesar, gestionar y transmitir datos e información empresarial (software de gestión ERP/CRM, bases de datos, servidores, redes, web, ciberseguridad). Son el "cerebro" de la empresa.
+• Tecnologías OT (Operational Technology): Se encargan de monitorizar, controlar y automatizar procesos físicos y maquinaria en entornos industriales (sensores, actuadores, robots, PLC, sistemas SCADA). Son los "brazos y piernas" de la empresa.
+• Principales diferencias:
+  - Finalidad: IT gestiona datos e información; OT controla procesos físicos y producción.
+  - Entorno: IT opera en oficinas/nube; OT opera en planta industrial/almacén.
+  - Prioridad: En IT prima la confidencialidad e integridad del dato; en OT prima la disponibilidad continua y la seguridad física en tiempo real.
+• Convergencia IT/OT: Consiste en integrar los datos operativos recogidos por máquinas/sensores (OT) con los sistemas de gestión y análisis empresarial (IT), aumentando la precisión en la toma de decisiones y la eficiencia.`
+  },
+  {
+    id: 'D3', uf: 'clave', priority: true,
+    q: '3. [CLAVE EXAMEN] Aplicación de tecnologías digitales (THD) en distintos sectores productivos y áreas de la empresa.',
+    a: `La digitalización incorpora Tecnologías Habilitadoras Digitales (THD) para optimizar operaciones y crear nuevos modelos de negocio:
+• Industria / Fábricas Inteligentes (Industria 4.0): IoT para monitorizar maquinaria, IA para mantenimiento predictivo, cobots (robótica colaborativa), impresión 3D para prototipos rápidos y Big Data para rendimiento (ej. SEAT Martorell).
+• Salud: Historiales clínicos electrónicos en la nube, telemedicina, dispositivos IoT para monitorizar constantes vitales a distancia, IA para diagnóstico por imagen y Blockchain para seguridad de historiales.
+• Logística y Transporte: Big Data e IA para optimizar rutas de entrega, evitar colisiones y predecir tráfico (ej. UPS), sensores IoT para trazabilidad de mercancías.
+• Comercio y Marketing: Tiendas online/portales B2B, Big Data para analizar patrones de consumo y personalizar ofertas (ej. Walmart), chatbots con PLN para atención al cliente.
+• Agricultura: Sensores IoT y drones para monitorizar cultivos y gestionar riego y agua de forma eficiente.
+• Educación y Turismo: Realidad Virtual/Aumentada para entrenamiento inmersivo (ej. simulador Chiara) y aprendizaje personalizado.`
+  },
+  {
+    id: 'D4', uf: 'clave', priority: true,
+    q: '4. [CLAVE EXAMEN] ¿Cómo justificar la elección e implantación de una tecnología digital en una empresa?',
+    a: `Para justificar adecuadamente una tecnología digital en una empresa (como en el caso DISTRINOVA) no se debe elegir la más avanzada por moda, sino evaluar 5 criterios:
+1. Alineación con problemas y objetivos reales: Debe resolver cuellos de botella concretos (ej. reducir errores de transcripción, tiempos manuales o descuadres de stock).
+2. Viabilidad económica (ROI y presupuesto): Ajustarse a la inversión inicial disponible y al gasto recurrente mensual (priorizando pago por uso/SaaS si no hay gran capital).
+3. Capacidad técnica y de personal: Si la empresa no tiene departamento IT propio ni personal especialista, se debe optar por soluciones Cloud/SaaS gestionadas y de fácil uso.
+4. Dependencias técnicas: Verificar qué infraestructura previa necesita para funcionar (ej. un Portal B2B o Cuadro de Mando requiere tener antes digitalizados pedidos e inventario).
+5. Seguridad y gestión del cambio: Garantizar protección de datos, control de accesos, copias de seguridad y formación adecuada para que la plantilla adopte la herramienta.`
+  },
+  {
+    id: 'D5', uf: 'clave', priority: true,
+    q: '5. [CLAVE EXAMEN] Diferencias entre IA Débil (estrecha) e IA Fuerte (general), con ejemplos.',
+    a: `• IA Débil (o estrecha):
+  - Definición: Está diseñada y entrenada para realizar una tarea específica o un conjunto limitado de tareas. No posee conciencia, comprensión real ni capacidad de razonamiento general fuera de su ámbito.
+  - Situación actual: Es la única que existe actualmente en uso comercial e industrial.
+  - Ejemplos: Asistentes de voz (Siri, Alexa), chatbots de atención al cliente, sistemas de reconocimiento facial, algoritmos de recomendación de Netflix/Spotify o filtros de spam.
+• IA Fuerte (o general - AGI):
+  - Definición: Es un sistema teórico (en fase de investigación) capaz de comprender, aprender, razonar y aplicar inteligencia de manera autónoma a cualquier problema cognitivo humano, igualando o superando la inteligencia humana.
+  - Ejemplos: Sistemas de IA general (aún no alcanzados en la realidad; vinculados al concepto de singularidad tecnológica).`
+  },
+  {
+    id: 'D6', uf: 'clave', priority: true,
+    q: '6. [CLAVE EXAMEN] Capas de arquitectura del IoT y modelos de procesamiento (Cloud, Fog, Edge y Mist Computing).',
+    a: `1. CAPAS DEL ECOSISTEMA IoT:
+• Capa de Percepción / Dispositivos (Sensores y Actuadores): Objetos físicos conectados que captan datos del entorno (temperatura, ubicación, movimiento) o ejecutan acciones.
+• Capa de Red / Conectividad: Infraestructura de comunicación (Wi-Fi, 5G, Bluetooth, LPWAN) que transmite los datos de forma rápida y con baja latencia.
+• Capa de Procesamiento / Middleware (Cloud/Edge): Almacenamiento y análisis de datos (Big Data, IA) para convertirlos en información útil.
+• Capa de Aplicación: Interfaces, apps o cuadros de mando donde el usuario o empresa visualiza datos y toma decisiones (domótica, fábricas inteligentes, ciudades inteligentes).
+
+2. MODELOS DE PROCESAMIENTO SEGÚN PROXIMIDAD AL DATO (de menor a mayor cercanía y velocidad):
+• Cloud Computing: Procesamiento centralizado en servidores remotos en la nube (alta capacidad, pero mayor latencia).
+• Fog Computing: Procesamiento en nodos intermedios de la red local (routers, gateways) entre los sensores y la nube.
+• Edge Computing: Procesamiento muy cerca de la fuente de datos (en el borde de la red), reduciendo latencia y ancho de banda.
+• Mist Computing: Procesamiento directamente dentro del propio dispositivo/sensor final (mínima latencia y mínima necesidad de conectividad).`
+  },
+  {
+    id: 'D7', uf: 'clave', priority: true,
+    q: '7. [CLAVE EXAMEN] Importancia del Cloud Computing en la empresa, ventajas frente al modelo tradicional y modelos de servicio (IaaS, PaaS, SaaS).',
+    a: `• Importancia y concepto: Permite almacenar, procesar y acceder a datos y aplicaciones a través de Internet en servidores remotos, eliminando la necesidad de comprar y mantener servidores físicos locales.
+• Ventajas frente al modelo tradicional (local):
+  1. Ahorro de costes (Pago por uso): Evita grandes inversiones iniciales en hardware y se paga solo por los recursos consumidos.
+  2. Escalabilidad y flexibilidad: Permite ampliar o reducir capacidad según la demanda.
+  3. Acceso remoto y multidispositivo: Facilita el teletrabajo y la colaboración en tiempo real desde cualquier lugar.
+  4. Mantenimiento y actualizaciones centralizadas: El proveedor gestiona el hardware y actualiza el software automáticamente, reduciendo la necesidad de personal técnico interno.
+  5. Seguridad y copias automáticas: Mitiga la pérdida de datos por fallos mecánicos o cortes de luz mediante replicación y backups.
+• Modelos de servicio en la nube:
+  - IaaS (Infraestructura como Servicio): Alquiler de servidores virtuales, almacenamiento y redes (ej. AWS, Amazon EC2, Google Cloud).
+  - PaaS (Plataforma como Servicio): Entorno listo para desarrollar y desplegar aplicaciones sin gestionar infraestructura (ej. Heroku, Azure App Services).
+  - SaaS (Software como Servicio): Aplicaciones completas listas para usar vía web (ej. Google Docs, Gmail, Office 365).`
+  },
+  {
+    id: 'D8', uf: 'clave', priority: true,
+    q: '8. [CLAVE EXAMEN] Define Big Data y explica las 5 V del Big Data.',
+    a: `• Definición de Big Data: Conjunto de datos tan grandes, veloces y diversos que superan la capacidad del software convencional y requieren tecnologías avanzadas para su captura, almacenamiento y análisis con el fin de obtener conocimiento estratégico y tomar decisiones informadas.
+• Las 5 V del Big Data:
+  1. Volumen: La enorme cantidad de datos generados continuamente desde múltiples fuentes (sensores, transacciones, redes sociales).
+  2. Velocidad: La rapidez con la que se generan, transmiten y deben procesarse los datos (en muchos casos en tiempo real).
+  3. Variedad: La diversidad de formatos y fuentes de los datos: estructurados (tablas, bases de datos) y no estructurados (texto, imágenes, vídeo, audio).
+  4. Veracidad: El grado de fiabilidad, calidad y precisión de los datos capturados (fundamental para evitar decisiones erróneas).
+  5. Valor: La utilidad real y el beneficio económico o estratégico que se extrae al transformar esos datos en información útil para la toma de decisiones.`
+  },
+  {
+    id: 'R1', uf: 'UF1-UF2', priority: false,
+    q: 'Repaso UF1-UF2: ¿Qué diferencia hay entre digitalización y transformación digital?',
+    a: `• Digitalización: Incorporar tecnologías digitales para convertir procesos o documentos tradicionales en formatos digitales y mejorar la eficiencia operativa.
+• Transformación digital: Es un cambio más profundo, cultural, estratégico y organizativo que integra las THD en todas las áreas de la empresa para crear nuevos modelos de negocio, cambiar la forma de trabajar y tomar decisiones basadas en datos.`
+  },
+  {
+    id: 'R2', uf: 'UF1-UF2', priority: false,
+    q: 'Repaso UF1-UF2: Impacto positivo y negativo de las THD en el medio ambiente.',
+    a: `• Impacto positivo: Disminución del uso de papel, optimización del consumo energético mediante sensores/IA, y reducción de desplazamientos y emisiones gracias al teletrabajo y la movilidad inteligente.
+• Impacto negativo: Aumento de residuos electrónicos (basura tecnológica), elevado consumo energético de los centros de datos y obsolescencia tecnológica.`
+  },
+  {
+    id: 'R3', uf: 'UF3-UF4', priority: false,
+    q: 'Repaso UF3-UF4: ¿Qué son los contenedores en la nube y qué beneficios aportan?',
+    a: `Son paquetes de software ligeros que incluyen una aplicación junto con todas sus dependencias y librerías necesarias para ejecutarse en cualquier entorno (ej. Docker, Kubernetes). Aportan portabilidad, independencia del entorno, eficiencia y despliegues consistentes entre distintos servidores o proveedores cloud.`
+  },
+  {
+    id: 'R4', uf: 'UF5-UF6', priority: false,
+    q: 'Repaso UF5-UF6: Diferencia entre dato, información y conocimiento, y fases del ciclo de vida de los datos.',
+    a: `• Dato: Hecho aislado sin procesar ni interpretar (ej. "5%").
+• Información: Dato procesado al que se le añade contexto y significado (ej. "Las ventas subieron un 5% este mes").
+• Conocimiento: Interpretación y comparación de información que permite tomar decisiones estratégicas.
+• Fases del ciclo de vida de los datos: 1. Captura -> 2. Almacenamiento -> 3. Procesamiento y visualización -> 4. Uso operativo -> 5. Archivado o eliminación.`
+  },
+  {
+    id: 'R5', uf: 'UF5-UF6', priority: false,
+    q: 'Repaso UF5-UF6: Funciones del CISO y diferencia entre hacker y ciberdelincuente.',
+    a: `• CISO (Chief Information Security Officer): Responsable de ciberseguridad que define políticas de seguridad, supervisa prevención y respuesta ante incidentes, investiga vulnerabilidades y forma al personal.
+• Hacker vs. Ciberdelincuente: El hacker es un experto en informática que detecta fallos de seguridad para mejorar y proteger los sistemas; el ciberdelincuente utiliza sus conocimientos para cometer delitos informáticos (robo de datos, phishing, extorsión).`
+  },
+  {
+    id: 'R6', uf: 'UF7-UF8', priority: false,
+    q: 'Repaso UF7-UF8: Diferencia entre Machine Learning, Deep Learning y PLN, y entre IA empática, creativa y generativa.',
+    a: `• Machine Learning: Algoritmos que aprenden de la experiencia (datos) mediante árboles de decisión y estadística sin ser programados explícitamente.
+• Deep Learning: Subcampo del ML que usa redes neuronales artificiales profundas (imitando el cerebro) para procesar grandes volúmenes de datos (ej. reconocimiento facial).
+• PLN (Procesamiento del Lenguaje Natural): Permite comprender, interpretar y generar lenguaje humano (ej. ChatGPT, traductores).
+• Tipos funcionales: IA empática (detecta/interpreta emociones humanas), IA creativa (genera obras artísticas, musicales o literarias) e IA generativa (crea contenido nuevo y original como textos, imágenes, audio o vídeo, ej. DALL-E, Midjourney, ChatGPT).`
+  }
+];
+
+const TEST_QUESTIONS = [
+  {n:1, uf:"UF1-UF2", q:"¿Qué es la digitalización?", opts:["Transformación de procesos tradicionales en formatos digitales mediante tecnología", "Creación de hardware especializado para empresas", "Uso exclusivo de dispositivos móviles en el trabajo", "Sustitución total de empleados por sistemas automáticos"], ans:0},
+  {n:2, uf:"UF1-UF2", q:"¿Qué ventaja destaca la digitalización en las empresas?", opts:["Mayor eficiencia y precisión en procesos", "Incremento automático de las ventas", "Eliminación completa de los errores humanos", "Sustitución inmediata del personal técnico"], ans:0},
+  {n:3, uf:"UF1-UF2", q:"Una empresa que sustituye el correo postal por email está aplicando...", opts:["Comunicación electrónica", "Big data", "Blockchain", "Robótica industrial"], ans:0},
+  {n:4, uf:"UF1-UF2", q:"¿Qué caracteriza a las tecnologías IT?", opts:["Procesan datos y gestionan información", "Automatizan procesos físicos", "Construyen sistemas mecánicos complejos", "Reemplazan totalmente a los sistemas OT"], ans:0},
+  {n:5, uf:"UF1-UF2", q:"¿Qué caracteriza a las tecnologías OT?", opts:["Automatizan procesos físicos en entornos industriales", "Almacenan información para análisis", "Gestionan bases de datos corporativas", "Diseñan interfaces de usuario"], ans:0},
+  {n:6, uf:"UF1-UF2", q:"La integración IT/OT busca principalmente...", opts:["Incrementar la precisión en la toma de decisiones", "Sustituir toda la infraestructura física", "Eliminar el uso de redes digitales", "Limitar el acceso a los datos operativos"], ans:0},
+  {n:7, uf:"UF1-UF2", q:"Un documento almacenado y compartido desde la nube es un ejemplo de...", opts:["Documento digital", "Archivo híbrido", "Base de datos física", "Interfaz de usuario"], ans:0},
+  {n:8, uf:"UF1-UF2", q:"¿Cuál es un departamento asociado al entorno IT?", opts:["Desarrollo web y multimedia", "Control de maquinaria industrial", "Automatización energética", "Supervisión de robots colaborativos"], ans:0},
+  {n:9, uf:"UF1-UF2", q:"¿Por qué la digitalización facilita el teletrabajo?", opts:["Los datos son accesibles de forma inmediata", "Las empresas eliminan horarios", "Se reducen los salarios", "Elimina la necesidad de conexión a Internet"], ans:0},
+  {n:10, uf:"UF1-UF2", q:"Un sistema de reconocimiento facial pertenece a...", opts:["Tecnologías IT", "Tecnologías OT", "Sistemas mecánicos", "Realidad aumentada exclusivamente"], ans:0},
+  {n:11, uf:"UF1-UF2", q:"¿Cuál es un riesgo asociado a la digitalización?", opts:["Ciberataques", "Reducción de documentos digitales", "Ineficiencia en los procesos", "Incapacidad técnica total de las empresas"], ans:0},
+  {n:12, uf:"UF1-UF2", q:"¿Qué función tiene el departamento de soporte técnico?", opts:["Ayuda a los empleados con problemas tecnológicos", "Gestiona campañas de marketing digital", "Automatiza robots industriales", "Diseña estrategias financieras"], ans:0},
+  {n:13, uf:"UF1-UF2", q:"¿Cuál es una aplicación empresarial de la digitalización?", opts:["Automatización de tareas repetitivas mediante software", "Eliminación de sistemas de control", "Sustitución del almacenamiento en nube", "Exclusión del análisis de datos"], ans:0},
+  {n:14, uf:"UF1-UF2", q:"Las tecnologías OT pueden describirse como...", opts:["Los 'brazos y piernas' de la empresa", "El 'cerebro' de la empresa", "Los sistemas de marketing digital", "Los servidores en la nube"], ans:0},
+  {n:15, uf:"UF1-UF2", q:"El phishing es...", opts:["Un ataque que intenta robar identidad o dinero", "Una técnica para cifrar datos", "Un método de automatización industrial", "Un protocolo de redes empresariales"], ans:0},
+  {n:16, uf:"UF1-UF2", q:"¿Qué impacto produce la digitalización en la toma de decisiones?", opts:["Proporciona datos en tiempo real más precisos", "Genera menos información", "Impide la colaboración entre departamentos", "Reduce la necesidad de especialistas"], ans:0},
+  {n:17, uf:"UF1-UF2", q:"Migrar documentos en papel a formato digital aporta...", opts:["Mayor facilidad de búsqueda y actualización", "Mayor consumo energético", "Limitación del acceso a la información", "Eliminación absoluta del archivo físico"], ans:0},
+  {n:18, uf:"UF1-UF2", q:"¿Qué aspecto ha obligado a crear nuevos departamentos dentro de las empresas?", opts:["La llegada de nuevas tecnologías digitales", "La reducción de datos disponibles", "La eliminación del comercio electrónico", "El abandono del uso de redes sociales"], ans:0},
+  {n:19, uf:"UF1-UF2", q:"¿Cuál es un ejemplo de comunicación inmediata facilitada por la digitalización?", opts:["Mensajes electrónicos o chats en línea", "Envío de cartas físicas certificadas", "Solicitud presencial de información", "Uso exclusivo de mensajes SMS de pago"], ans:0},
+  {n:20, uf:"UF1-UF2", q:"La convergencia IT/OT permite...", opts:["Integrar información operativa en la gestión empresarial", "Reemplazar por completo los sistemas IT", "Eliminar sensores industriales", "Reducir el uso de software avanzado"], ans:0},
+  {n:21, uf:"UF1-UF2", q:"¿Cuál de las siguientes afirmaciones describe mejor la digitalización?", opts:["Sustituir los empleados por robots en todos los procesos.", "Incorporar tecnologías digitales para mejorar procesos y servicios.", "Usar redes sociales para promocionar la empresa.", "Digitalizar documentos escaneándolos."], ans:1},
+  {n:22, uf:"UF1-UF2", q:"¿Cuál de las siguientes tecnologías se asocia al Internet de las Cosas (IoT)?", opts:["Dispositivos conectados que recopilan datos y automatizan tareas.", "Bases de datos centralizadas sin conexión externa.", "Equipos que solo funcionan sin Internet.", "Computadoras que no intercambian información."], ans:0},
+  {n:23, uf:"UF1-UF2", q:"¿Cuál de las siguientes combinaciones es un ejemplo de tecnología habilitadora digital aplicada al hogar?", opts:["Drones agrícolas automatizados.", "Termostatos inteligentes conectados a Internet.", "Vehículos autónomos en fábricas.", "Robots industriales de ensamblaje."], ans:1},
+  {n:24, uf:"UF1-UF2", q:"¿Qué impacto ambiental negativo puede generar la expansión de las tecnologías digitales?", opts:["Reducción de residuos electrónicos.", "Disminución del consumo energético global.", "Aumento del consumo energético y residuos tecnológicos.", "Menor uso de recursos naturales en la fabricación."], ans:2},
+  {n:25, uf:"UF1-UF2", q:"Las Tecnologías Habilitadoras Digitales (THD) son...", opts:["Tecnologías clave que impulsan la transformación digital", "Programas exclusivos para diseño gráfico", "Máquinas industriales tradicionales", "Herramientas destinadas solo al ocio"], ans:0},
+  {n:26, uf:"UF1-UF2", q:"¿Qué característica define a las THD?", opts:["Versatilidad para aplicarse en distintos sectores", "Funcionan únicamente sin conexión a Internet", "Solo sirven para almacenar archivos", "Reemplazan el trabajo humano por completo"], ans:0},
+  {n:27, uf:"UF1-UF2", q:"El Internet de las Cosas (IoT) se basa en...", opts:["Conectar objetos físicos a Internet para intercambiar datos", "Crear redes sociales internas", "Desarrollar inteligencia emocional artificial", "Gestionar únicamente bases de datos"], ans:0},
+  {n:28, uf:"UF1-UF2", q:"La inteligencia artificial (IA) en el contexto de las THD permite...", opts:["Que las máquinas aprendan y tomen decisiones", "Sustituir los sistemas de seguridad física", "Eliminar la necesidad de software", "Convertir redes locales en globales"], ans:0},
+  {n:29, uf:"UF1-UF2", q:"El big data se considera una THD porque...", opts:["Facilita el análisis de grandes volúmenes de datos", "Solo almacena imágenes", "Es una herramienta de edición de vídeo", "No requiere conexión a sistemas externos"], ans:0},
+  {n:30, uf:"UF1-UF2", q:"La computación en la nube destaca por...", opts:["Proporcionar acceso remoto a recursos informáticos", "Funcionar solo en servidores locales", "Depender de discos duros físicos obligatoriamente", "No permitir escalabilidad"], ans:0},
+  {n:31, uf:"UF1-UF2", q:"¿Qué efecto positivo ambiental tienen las THD?", opts:["Disminución del uso de papel", "Aumento del consumo energético", "Generación de residuos tóxicos", "Incremento de dispositivos obsoletos"], ans:0},
+  {n:32, uf:"UF1-UF2", q:"Un efecto negativo de las THD en el medio ambiente es...", opts:["Generación de residuos electrónicos", "Reducción del trabajo remoto", "Menor control del consumo energético", "Eliminación del uso de sensores"], ans:0},
+  {n:33, uf:"UF1-UF2", q:"La robótica, como THD, se basa en...", opts:["El diseño y operación de robots", "Conectar servicios de mensajería", "Sustituir programas educativos", "Crear documentos digitales"], ans:0},
+  {n:34, uf:"UF1-UF2", q:"La impresión 3D permite...", opts:["Crear objetos tridimensionales", "Diseñar redes inalámbricas", "Reemplazar sensores IoT", "Crear software sin programación"], ans:0},
+  {n:35, uf:"UF1-UF2", q:"La biometría utiliza...", opts:["Características físicas o comportamentales para autenticar", "Códigos aleatorios sin identificación", "Señales de radio para transferir archivos", "Sistemas mecánicos sin sensores"], ans:0},
+  {n:36, uf:"UF1-UF2", q:"¿Qué THD permite experiencias inmersivas?", opts:["Realidad aumentada y realidad virtual", "Blockchain", "Computación cuántica", "Sistemas mecánicos"], ans:0},
+  {n:37, uf:"UF1-UF2", q:"Blockchain se caracteriza por...", opts:["Almacenar datos de forma segura y descentralizada", "Guardar archivos solo en un servidor local", "Ser únicamente una criptomoneda", "No permitir rastrear transacciones"], ans:0},
+  {n:38, uf:"UF1-UF2", q:"Una característica clave de las THD es la automatización, que significa...", opts:["Que realizan tareas sin intervención humana", "Que solo funcionan en modo manual", "Que requieren instalación constante de hardware", "Que dependen de cables físicos"], ans:0},
+  {n:39, uf:"UF1-UF2", q:"La interconexión en THD implica...", opts:["Comunicación entre tecnologías y sistemas", "Aislamiento de redes internas", "Eliminación de conexiones inalámbricas", "Dependencia exclusiva de servidores locales"], ans:0},
+  {n:40, uf:"UF1-UF2", q:"La analítica avanzada permite...", opts:["Analizar datos en tiempo real y generar información útil", "Crear hardware especializado sin datos", "Evitar la toma de decisiones", "Reducir el uso de sensores"], ans:0},
+  {n:41, uf:"UF1-UF2", q:"El impacto de las THD en las empresas incluye...", opts:["Mejora de la gestión de datos y procesos", "Eliminación de la comunicación digital", "Reducción del trabajo colaborativo", "Supresión de la toma de decisiones"], ans:0},
+  {n:42, uf:"UF1-UF2", q:"Las tecnologías de la información (TI) se relacionan con...", opts:["Procesamiento y transmisión de datos", "Control de maquinaria industrial", "Fabricación mecánica", "Gestión exclusivamente manual"], ans:0},
+  {n:43, uf:"UF1-UF2", q:"Las tecnologías de operación (TO) se enfocan en...", opts:["Monitorización y control de producción", "Procesamiento de bases de datos", "Creación de contenido multimedia", "Diseño de algoritmos financieros"], ans:0},
+  {n:44, uf:"UF1-UF2", q:"El 5G se caracteriza por...", opts:["Alta velocidad y conectividad eficiente", "Uso exclusivo para entretenimiento", "Funcionamiento sin antenas", "Reducción del número de dispositivos conectados"], ans:0},
+  {n:45, uf:"UF1-UF2", q:"¿Qué caracteriza principalmente a las Tecnologías Habilitadoras Digitales (THD)?", opts:["Son tecnologías exclusivas del ámbito industrial.", "Sustituyen completamente la intervención humana.", "Permiten impulsar la innovación y la transformación digital.", "Solo se aplican en empresas grandes."], ans:2},
+  {n:46, uf:"UF1-UF2", q:"¿Qué ventaja aporta la impresión 3D combinada con la inteligencia artificial?", opts:["Eliminar el uso de materiales físicos.", "Acelerar la fabricación y personalizar productos.", "Sustituir completamente al diseño CAD.", "Evitar el uso de energía eléctrica en los procesos."], ans:1},
+  {n:47, uf:"UF3-UF4", q:"Las tecnologías inteligentes se caracterizan por...", opts:["Simular funciones cognitivas humanas", "Sustituir completamente el trabajo humano", "No necesitar conexión de datos", "Ser exclusivamente sistemas mecánicos"], ans:0},
+  {n:48, uf:"UF3-UF4", q:"Un edificio inteligente utiliza...", opts:["Sensores y sistemas de control centralizados", "Únicamente iluminación automática", "Exclusivamente software de oficina", "Robots autónomos en todas las plantas"], ans:0},
+  {n:49, uf:"UF3-UF4", q:"Una empresa inteligente se caracteriza por...", opts:["Adoptar tecnologías emergentes para mejorar su rendimiento", "Depender solo del trabajo manual", "No utilizar análisis de datos", "Evitar procesos automatizados"], ans:0},
+  {n:50, uf:"UF3-UF4", q:"Las ciudades inteligentes buscan...", opts:["Mejorar la calidad de vida mediante el uso de TIC", "Eliminar servicios digitales", "Depender solo de procesos manuales", "Reducir el uso de sensores"], ans:0},
+  {n:51, uf:"UF3-UF4", q:"La domótica es una aplicación directa de...", opts:["Internet de las cosas", "Blockchain", "Impresión 3D", "Robótica industrial"], ans:0},
+  {n:52, uf:"UF3-UF4", q:"La inclusión de sensores en una ciudad inteligente permite...", opts:["Obtener datos en tiempo real", "Eliminar la necesidad de transporte", "Sustituir la gestión municipal", "Evitar el análisis de datos"], ans:0},
+  {n:53, uf:"UF3-UF4", q:"Una fábrica inteligente utiliza...", opts:["IoT y automatización para optimizar procesos", "Solo maquinaria tradicional", "Exclusivamente trabajadores manuales", "Sistemas sin conexión entre máquinas"], ans:0},
+  {n:54, uf:"UF3-UF4", q:"La impresión 3D en la transformación digital permite...", opts:["Fabricación personalizada", "Solo imprimir materiales de papel", "Aumentar el peso de los productos", "Reducir la precisión de fabricación"], ans:0},
+  {n:55, uf:"UF3-UF4", q:"La realidad virtual se utiliza en...", opts:["Educación y entrenamiento", "Solo entretenimiento doméstico", "Exclusivamente creación de videojuegos", "Procesos manuales sin datos"], ans:0},
+  {n:56, uf:"UF3-UF4", q:"El blockchain se aplica en...", opts:["Gestión de la cadena de suministro", "Control de temperatura industrial", "Fabricación de maquinaria", "Diseño arquitectónico"], ans:0},
+  {n:57, uf:"UF3-UF4", q:"El 5G aporta...", opts:["Transmisión de datos en tiempo real", "Menor capacidad de conexión", "Mayor latencia en comunicaciones", "Reducción de dispositivos conectados"], ans:0},
+  {n:58, uf:"UF3-UF4", q:"Los sensores en viviendas inteligentes permiten...", opts:["Automatizar funciones como iluminación y climatización", "Sustituir todas las tareas domésticas", "Eliminar la interacción con aplicaciones móviles", "Evitar el uso de redes internas"], ans:0},
+  {n:59, uf:"UF3-UF4", q:"Una ventaja de la tecnología inteligente es...", opts:["Eficiencia en recursos y procesos", "Eliminación completa de supervisión humana", "Necesidad de grandes infraestructuras físicas", "Dependencia total de sistemas analógicos"], ans:0},
+  {n:60, uf:"UF3-UF4", q:"Las empresas utilizan big data para...", opts:["Tomar decisiones mejor informadas", "Evitar el análisis de tendencias", "Reducir la cantidad de datos disponibles", "Reemplazar completamente los informes"], ans:0},
+  {n:61, uf:"UF3-UF4", q:"Un hogar inteligente busca principalmente...", opts:["Mayor control y eficiencia en tareas domésticas", "Sustituir todos los aparatos tradicionales por robots", "Desconectar servicios digitales", "Evitar la monitorización del consumo energético"], ans:0},
+  {n:62, uf:"UF3-UF4", q:"Un ejemplo de aplicación del IoT en fábricas es...", opts:["Monitorización automatizada de maquinaria", "Control manual de cada proceso", "Eliminación de sensores industriales", "Reducción del intercambio de datos"], ans:0},
+  {n:63, uf:"UF3-UF4", q:"¿Qué tecnología permite crear prototipos rápidos?", opts:["Impresión 3D", "Realidad aumentada", "Blockchain", "Ciberseguridad"], ans:0},
+  {n:64, uf:"UF3-UF4", q:"Las ciudades inteligentes gestionan mejor el tráfico gracias a...", opts:["Sistemas de transporte inteligentes", "Coches sin sensores", "Señalización analógica", "Eliminación del análisis de datos"], ans:0},
+  {n:65, uf:"UF3-UF4", q:"La combinación de IA e IoT en empresas inteligentes permite...", opts:["Mejorar la toma de decisiones", "Evitar la recopilación de datos", "Reducir la automatización", "Desconectar sistemas de monitorización"], ans:0},
+  {n:66, uf:"UF3-UF4", q:"La transformación digital ha permitido...", opts:["Cambiar cómo las empresas gestionan recursos y procesos", "Evitar el uso de tecnologías emergentes", "Depender exclusivamente de sistemas manuales", "Reducir la importancia del análisis de datos"], ans:0},
+  {n:67, uf:"UF3-UF4", q:"¿Qué característica diferencia a las fábricas inteligentes?", opts:["Sustituyen totalmente a los trabajadores.", "Producen sin necesidad de mantenimiento.", "Integran robótica, IA e IoT para optimizar procesos.", "Solo producen en pequeñas cantidades."], ans:2},
+  {n:68, uf:"UF3-UF4", q:"¿Qué característica del modelo cloud permite trabajar desde cualquier dispositivo?", opts:["El uso de discos SSD de alta velocidad en lugar de HDD que son más lentos.", "Software preinstalado en todos los clientes.", "Necesidad de instalar aplicaciones en local.", "Acceso remoto y multidispositivo a través de Internet."], ans:3},
+  {n:69, uf:"UF3-UF4", q:"¿Cuál es una causa frecuente de pérdida de datos relacionada con el hardware?", opts:["No guardar los archivos en la nube con las extensiones adecuadas a este tipo de guardado.", "Sobrecarga del servidor remoto.", "Fallos mecánicos en el disco duro o dispositivos de almacenamiento.", "Error humano al no guardar un documento."], ans:2},
+  {n:70, uf:"UF3-UF4", q:"¿Qué ventaja económica tiene el cloud computing frente al modelo tradicional?", opts:["El pago de una cuota fija independientemente del uso y características del servicio.", "Que el hardware se compra con años de antelación.", "El pago bajo demanda, solo por los recursos utilizados.", "La instalación obligatoria de software en el equipo local."], ans:2},
+  {n:71, uf:"UF3-UF4", q:"¿Qué modelo ofrece aplicaciones completas totalmente gestionadas por el proveedor?", opts:["IaaS", "PaaS", "SaaS", "Fog computing"], ans:2},
+  {n:72, uf:"UF3-UF4", q:"¿Dónde se almacenan los datos en el modelo cloud?", opts:["En memorias USB del usuario.", "Solo en la red local de la empresa en servidores dedicados.", "En el disco duro del ordenador cliente.", "En servidores remotos accesibles por Internet."], ans:3},
+  {n:73, uf:"UF3-UF4", q:"¿Qué tendencia mueve parte del procesamiento al propio dispositivo para minimizar la latencia?", opts:["Fog computing", "Mist computing", "Cloud computing", "SaaS"], ans:1},
+  {n:74, uf:"UF3-UF4", q:"¿Cuál es la principal ventaja de los contenedores en la nube?", opts:["Eliminan la necesidad de sistemas operativos.", "Permiten almacenar grandes volúmenes de archivos.", "Requieren hardware especializado para ejecutarse.", "Portabilidad e independencia del entorno."], ans:3},
+  {n:75, uf:"UF3-UF4", q:"¿Por qué trabajar en la nube reduce la necesidad de personal técnico interno?", opts:["Porque los clientes no necesitan sistema operativo.", "Porque toda la infraestructura pasa a manos del técnico subcontratado por el departamento IT.", "Porque el proveedor cloud se encarga del mantenimiento del hardware.", "Porque los dispositivos del usuario nunca fallan."], ans:2},
+  {n:76, uf:"UF3-UF4", q:"¿Qué diferencia clave existía en el modelo tradicional antes de la nube?", opts:["Solo se podía acceder a los archivos desde la nube.", "Los programas se ejecutaban de manera remota en los servidores de la empresa cuando los usuarios lo solicitaban desde el navegador de su ordenador.", "El almacenamiento era completamente virtual.", "Los programas y archivos se guardaban y ejecutaban en el propio dispositivo del usuario."], ans:3},
+  {n:77, uf:"UF3-UF4", q:"¿Qué servicio en la nube permite desarrollar y desplegar aplicaciones sin gestionar la infraestructura?", opts:["SaaS", "IaaS", "PaaS", "Mist computing"], ans:2},
+  {n:78, uf:"UF3-UF4", q:"¿Qué riesgo del modelo tradicional se mitiga con la nube gracias a copias automáticas?", opts:["El aumento del ancho de banda.", "La pérdida total de trabajo por fallos o cortes de luz.", "La latencia cero en el procesamiento de las copias de seguridad o backups.", "La imposibilidad de acceder desde móviles."], ans:1},
+  {n:79, uf:"UF3-UF4", q:"¿Qué causa de pérdida de datos es la más común?", opts:["Fallos mecánicos.", "Ataques externos.", "Deterioro del dispositivo.", "Error humano."], ans:3},
+  {n:80, uf:"UF3-UF4", q:"¿Qué tecnología complementa a la nube procesando datos en nodos intermedios?", opts:["SaaS", "Mist computing", "Fog computing", "Edge computing"], ans:2},
+  {n:81, uf:"UF3-UF4", q:"¿Cómo se actualiza el software en el modelo cloud?", opts:["Manualmente por parte del usuario.", "Cada cierto número de horas.", "Mediante instalación local obligatoria y programada por el departamento IT.", "De forma centralizada en el servidor para mantener la compatibilidad."], ans:3},
+  {n:82, uf:"UF3-UF4", q:"¿Qué práctica de seguridad consiste en usar más de un método para verificar identidad?", opts:["Copias de seguridad.", "Filtrado de acceso.", "Política de privacidad del servicio.", "Autenticación multifactor."], ans:3},
+  {n:83, uf:"UF3-UF4", q:"¿Cuál es la causa económica de mayor peso para adoptar cloud computing?", opts:["La instalación costosa de software local.", "La falta de personal cualificado en hardware interno.", "Evitar comprar servidores físicos antes de necesitarlos.", "La obligación de renovar el equipo del cliente."], ans:2},
+  {n:84, uf:"UF3-UF4", q:"¿Qué ventaja ofrece la escalabilidad en la nube?", opts:["Pagar una tarifa fija todo el año ajustada a los datos que descargamos.", "Depender del hardware del cliente.", "Aumentar o reducir recursos según la demanda.", "Tener acceso restringido a un solo equipo."], ans:2},
+  {n:85, uf:"UF3-UF4", q:"¿Qué tendencia procesa datos cerca de la fuente, pero no en ella?", opts:["Mist computing", "Edge computing", "SaaS computing", "IaaS computing"], ans:1},
+  {n:86, uf:"UF3-UF4", q:"¿Qué elemento diferencia el rol del servidor cloud frente al servidor tradicional?", opts:["Solo entrega archivos sin modificarlos de modo que nos aseguramos de que no haya intrusiones.", "Evita cualquier tipo de procesamiento no autorizado.", "Procesa datos y ejecuta programas de forma remota para el cliente.", "Depende de la potencia del dispositivo del usuario."], ans:2},
+  {n:87, uf:"UF3-UF4", q:"¿Qué modelo requiere que el usuario gestione sus máquinas virtuales y redes?", opts:["IaaS", "SaaS", "PaaS", "Fog computing"], ans:0},
+  {n:88, uf:"UF3-UF4", q:"¿Qué ventaja aporta el almacenamiento en la nube frente al local?", opts:["La necesidad de hardware de almacenamiento como discos y sistemas NAS.", "Proporcionar acceso limitado por zonas.", "La obligación de guardar manualmente.", "Disponibilidad desde cualquier dispositivo conectado."], ans:3},
+  {n:89, uf:"UF3-UF4", q:"¿Qué riesgo se reduce mediante la replicación de datos en la nube?", opts:["La limitación de la capacidad de procesamiento de la cadena de bloques.", "La obsolescencia del hardware del cliente.", "La pérdida de datos por fallos del dispositivo local.", "La instalación de software incompatible."], ans:2},
+  {n:90, uf:"UF3-UF4", q:"¿Cuál es el principal beneficio de combinar contenedores y nube?", opts:["Incompatibilidad con varios sistemas distintos, lo que mejora el rendimiento.", "Despliegues consistentes entre distintos entornos.", "Dependencia de un solo proveedor.", "Necesidad de hardware físico dedicado."], ans:1},
+  {n:91, uf:"UF3-UF4", q:"¿Qué tipo de fallo provoca pérdida total de datos en el modelo local si no se guardó el archivo?", opts:["Error del proveedor cloud.", "Corte de luz o fallo mecánico.", "Falta de conexión a Internet.", "Exceso de almacenamiento online."], ans:1},
+  {n:92, uf:"UF3-UF4", q:"¿Qué característica del cloud computing reduce el riesgo de inversión excesiva en infraestructura por parte de las empresas?", opts:["La obligación de comprar servidores en base a los análisis de previsión de necesidades.", "La dependencia total del hardware local del usuario.", "La posibilidad de ampliar o reducir recursos de forma flexible bajo demanda.", "La necesidad de instalaciones físicas refrigeradas."], ans:2},
+  {n:93, uf:"UF3-UF4", q:"¿Cuál de las siguientes opciones pertenece al modelo SaaS (Software as a Service)?", opts:["Google Docs.", "Microsoft Azure.", "Amazon EC2.", "Oracle Database."], ans:0},
+  {n:94, uf:"UF3-UF4", q:"¿Cuál de los siguientes beneficios está asociado al trabajo en la nube?", opts:["Reducción de la conectividad global.", "Mayor riesgo de pérdida de datos por falta de copias.", "Escalabilidad y acceso remoto a los recursos.", "Necesidad de disponer de servidores propios."], ans:2},
+  {n:95, uf:"UF3-UF4", q:"¿Cuál de las siguientes afirmaciones sobre la nube es INCORRECTA?", opts:["Permite trabajar de forma colaborativa en tiempo real.", "Requiere una gran inversión inicial en servidores locales.", "Ofrece servicios escalables bajo demanda.", "Facilita las copias de seguridad automáticas."], ans:1},
+  {n:96, uf:"UF5-UF6", q:"¿Qué permiten las tecnologías habilitadoras digitales en el sector salud?", opts:["Mejorar el seguimiento médico y el análisis de datos clínicos", "Sustituir completamente al personal sanitario", "Eliminar pruebas diagnósticas", "Evitar el uso de historiales médicos"], ans:0},
+  {n:97, uf:"UF5-UF6", q:"Una ventaja del registro electrónico de salud es que...", opts:["Permite consultar información desde cualquier ubicación autorizada", "Requiere siempre presencia física del paciente", "No permite añadir nueva información", "Solo guarda imágenes y radiografías"], ans:0},
+  {n:98, uf:"UF5-UF6", q:"La telemedicina permite...", opts:["Realizar consultas médicas a distancia", "Reemplazar todos los hospitales", "Eliminar la comunicación con el profesional sanitario", "Suprimir la necesidad de historial médico"], ans:0},
+  {n:99, uf:"UF5-UF6", q:"Un dispositivo médico conectado permite...", opts:["Monitorizar la salud en tiempo real", "Evitar el análisis de datos", "Reducir la precisión de las mediciones", "Eliminar la necesidad de sensores"], ans:0},
+  {n:100, uf:"UF5-UF6", q:"¿Qué permite el análisis de datos en el ámbito sanitario?", opts:["Detectar riesgos de salud y personalizar tratamientos", "Sustituir toda la supervisión médica", "Eliminar el uso de pruebas diagnósticas", "Evitar la detección temprana de enfermedades"], ans:0},
+  {n:101, uf:"UF5-UF6", q:"La inteligencia artificial en salud puede...", opts:["Ayudar en diagnósticos mediante grandes volúmenes de datos", "Impedir detectar anomalías", "Eliminar la necesidad de médicos", "Evitar el uso de imágenes médicas"], ans:0},
+  {n:102, uf:"UF5-UF6", q:"En el sector educación, las THD permiten...", opts:["Crear cursos personalizados según el ritmo del alumno", "Sustituir todos los profesores", "Impedir el acceso a contenidos digitales", "Eliminar tareas automáticas"], ans:0},
+  {n:103, uf:"UF5-UF6", q:"En agricultura, las tecnologías habilitadoras digitales se usan para...", opts:["Monitorizar cultivos y gestionar recursos como el agua", "Sustituir totalmente la maquinaria", "Evitar el análisis de datos meteorológicos", "Eliminar el uso de sensores"], ans:0},
+  {n:104, uf:"UF5-UF6", q:"En logística y transporte, la IA facilita...", opts:["Evitar colisiones y optimizar el tráfico", "Reducir la seguridad en carretera", "Evitar rutas alternativas", "Eliminar sensores en vehículos"], ans:0},
+  {n:105, uf:"UF5-UF6", q:"En el sector financiero, la IA se utiliza para...", opts:["Detectar fraudes y analizar tendencias", "Eliminar sistemas de seguridad", "Evitar el análisis de datos económicos", "Reducir la toma de decisiones"], ans:0},
+  {n:106, uf:"UF5-UF6", q:"¿Qué aportan las THD en Administraciones Públicas?", opts:["Gestión del tráfico y eficiencia energética", "Eliminación de servicios digitales", "Reducción de la calidad de vida urbana", "Sustitución de los datos en tiempo real"], ans:0},
+  {n:107, uf:"UF5-UF6", q:"En turismo, las tecnologías digitales permiten...", opts:["Experiencias inmersivas mediante realidad virtual", "Evitar el uso de información contextual", "Impedir traducciones automáticas", "Eliminar recorridos virtuales"], ans:0},
+  {n:108, uf:"UF5-UF6", q:"En recursos humanos, la IA ayuda a...", opts:["Seleccionar candidatos de forma más eficiente", "Eliminar procesos de evaluación", "Reducir la información disponible", "Evitar el uso de datos del candidato"], ans:0},
+  {n:109, uf:"UF5-UF6", q:"En producción agrícola, los drones se utilizan para...", opts:["Plantar árboles y monitorizar cultivos", "Sustituir totalmente a los agricultores", "Evitar tareas de riego", "Eliminar el análisis de condiciones del suelo"], ans:0},
+  {n:110, uf:"UF5-UF6", q:"Una aplicación de la IA en el arte es...", opts:["Crear obras mediante modelos generativos", "Sustituir todos los estilos artísticos tradicionales", "Evitar el procesamiento de imágenes", "Impedir la creación de música digital"], ans:0},
+  {n:111, uf:"UF5-UF6", q:"En el sector energético, las tecnologías digitales ayudan a...", opts:["Optimizar el uso de la energía en hogares y empresas", "Eliminar la medición del consumo", "Reducir la eficiencia de los sistemas", "Evitar la automatización"], ans:0},
+  {n:112, uf:"UF5-UF6", q:"Las plataformas IoT en salud permiten...", opts:["Monitorizar constantes vitales a distancia", "Suprimir la recopilación de datos", "Reducir la precisión de los diagnósticos", "Evitar la comunicación con especialistas"], ans:0},
+  {n:113, uf:"UF5-UF6", q:"La IA en logística puede...", opts:["Optimizar rutas y predecir tráfico", "Reducir la seguridad del transporte", "Evitar análisis de patrones", "Impedir la automatización de procesos"], ans:0},
+  {n:114, uf:"UF5-UF6", q:"Los dispositivos médicos conectados permiten...", opts:["Seguimiento continuo sin interrumpir la vida cotidiana", "Limitar el acceso de los médicos a los datos", "Reducir el historial clínico disponible", "Evitar monitorizar condiciones crónicas"], ans:0},
+  {n:115, uf:"UF5-UF6", q:"La IA aplicada a medicamentos permite...", opts:["Acelerar la investigación y análisis de datos farmacológicos", "Evitar ensayos clínicos", "Reducir la precisión en los resultados", "Eliminar el uso de datos históricos"], ans:0},
+  {n:116, uf:"UF5-UF6", q:"¿Qué aplicación combina la inteligencia artificial con la realidad virtual?", opts:["Chiara, simulador de hablar en público.", "Paro, la foca terapéutica.", "Google Maps.", "Spotify."], ans:0},
+  {n:117, uf:"UF5-UF6", q:"¿Qué es un dato según la UF6?", opts:["Un hecho registrado sin procesar", "Una información interpretada", "Un conjunto de ideas organizadas", "Un mensaje con significado"], ans:0},
+  {n:118, uf:"UF5-UF6", q:"¿Cuándo un dato se convierte en información?", opts:["Cuando se le añade significado", "Cuando es almacenado en la nube", "Cuando se presenta en varios formatos", "Cuando proviene de una base de datos"], ans:0},
+  {n:119, uf:"UF5-UF6", q:"¿Qué representa la fase de captura en el ciclo de vida de los datos?", opts:["La recopilación inicial", "El análisis estadístico", "La eliminación automática", "La visualización gráfica"], ans:0},
+  {n:120, uf:"UF5-UF6", q:"¿Qué ocurre en la fase de almacenamiento del ciclo de vida de los datos?", opts:["Se guardan en repositorios adecuados", "Se interpretan los resultados", "Se depuran valores incoherentes", "Se crean nuevos datos"], ans:0},
+  {n:121, uf:"UF5-UF6", q:"¿Qué objetivo tiene la fase de procesamiento?", opts:["Analizar y organizar los datos", "Crear nuevos modelos de negocio", "Detectar errores humanos", "Aumentar la velocidad del sistema"], ans:0},
+  {n:122, uf:"UF5-UF6", q:"¿Qué describe mejor el big data?", opts:["Conjuntos de datos enormes y diversos", "Datos históricos sin relevancia", "Registros pequeños procesados en local", "Información siempre estructurada"], ans:0},
+  {n:123, uf:"UF5-UF6", q:"¿Cuál es una desventaja del big data mencionada en la UF6?", opts:["La falta de personal especializado", "El uso limitado del almacenamiento", "La ausencia de herramientas digitales", "La imposibilidad de actualizar datos"], ans:0},
+  {n:124, uf:"UF5-UF6", q:"¿Qué representa la V de Volumen en big data?", opts:["La cantidad de datos generados", "La utilidad de la información obtenida", "La calidad de los datos capturados", "La velocidad a la que se procesan"], ans:0},
+  {n:125, uf:"UF5-UF6", q:"¿A qué se refiere la V de Velocidad?", opts:["A la rapidez en el procesamiento", "A la variedad de formatos", "A la precisión estadística", "A la fiabilidad de los datos"], ans:0},
+  {n:126, uf:"UF5-UF6", q:"¿Qué indica la V de Variedad?", opts:["Diferentes formatos y fuentes", "La exactitud de los datos", "El valor añadido del análisis", "El tamaño de los servidores"], ans:0},
+  {n:127, uf:"UF5-UF6", q:"¿Qué implica la V de Veracidad?", opts:["Que los datos deben ser fiables", "Que deben ser de tipo numérico", "Que deben eliminarse los duplicados", "Que provienen de sensores"], ans:0},
+  {n:128, uf:"UF5-UF6", q:"¿Qué finalidad tiene la V de Valor?", opts:["Extraer información útil", "Reducir el número de datos", "Almacenar información antigua", "Acelerar los informes"], ans:0},
+  {n:129, uf:"UF5-UF6", q:"¿Qué sector utiliza big data para prevenir fraudes?", opts:["El financiero", "El educativo", "El turístico", "El agrícola"], ans:0},
+  {n:130, uf:"UF5-UF6", q:"¿Qué empresa utiliza big data para gestionar rutas de entrega?", opts:["UPS", "Canon", "Spotify", "Netflix"], ans:0},
+  {n:131, uf:"UF5-UF6", q:"¿Qué factor puede dificultar la toma de decisiones cuando hay demasiados datos?", opts:["Dificultan enfocarse en lo importante", "Reducen el acceso a la información", "Eliminan la necesidad de análisis", "Impiden generar informes"], ans:0},
+  {n:132, uf:"UF5-UF6", q:"¿Qué ocurre cuando los datos se presentan sin contexto?", opts:["Pierden significado", "Aumenta su valor", "Se convierten en conocimiento", "Mejoran la toma de decisiones"], ans:0},
+  {n:133, uf:"UF5-UF6", q:"¿Qué tipo de análisis permite detectar patrones ocultos en grandes volúmenes de datos?", opts:["Análisis estadístico avanzado", "Cálculo manual", "Observación directa", "Clasificación simple"], ans:0},
+  {n:134, uf:"UF5-UF6", q:"¿Qué sector usa big data para personalizar ofertas?", opts:["El comercio", "La agricultura", "La construcción", "La sanidad"], ans:0},
+  {n:135, uf:"UF5-UF6", q:"¿Qué relación existe entre big data y la IA según la UF6?", opts:["El big data alimenta los modelos de IA", "La IA reemplaza al big data", "El big data solo procesa datos pequeños", "La IA elimina la necesidad de datos"], ans:0},
+  {n:136, uf:"UF5-UF6", q:"¿Qué componente del ciclo de vida permite tomar decisiones basadas en datos?", opts:["El uso operativo", "La captura", "El archivado", "La eliminación"], ans:0},
+  {n:137, uf:"UF5-UF6", q:"¿Qué representa el 'Big Data' dentro de la digitalización?", opts:["Un tipo de software de diseño asistido por ordenador.", "El almacenamiento de datos en la nube sin análisis posterior.", "El análisis de grandes volúmenes de datos para obtener conocimiento.", "Un sistema de seguridad biométrica."], ans:2},
+  {n:138, uf:"UF5-UF6", q:"¿Qué elemento del ciclo de vida de los datos corresponde al análisis e interpretación de los mismos?", opts:["Captura.", "Almacenamiento.", "Procesamiento y visualización.", "Reutilización."], ans:2},
+  {n:139, uf:"UF5-UF6", q:"En la clasificación de las '5V' del Big Data, la 'Veracidad' hace referencia a:", opts:["La velocidad con la que los datos se procesan.", "La precisión y fiabilidad de los datos.", "El valor económico de la información.", "El tipo de formato de los datos."], ans:1},
+  {n:140, uf:"UF5-UF6", q:"¿Cuál de los siguientes sectores utiliza el Big Data para detectar fraudes financieros?", opts:["Sanitario.", "Turístico.", "Educativo.", "Bancario."], ans:3},
+  {n:141, uf:"UF5-UF6", q:"¿Qué significa que una empresa trabaje con un enfoque basado en datos?", opts:["Toma decisiones basadas en intuición.", "Utiliza la información analizada para orientar sus estrategias.", "No comparte información con sus empleados.", "Solo almacena datos sin analizarlos."], ans:1},
+  {n:142, uf:"UF7-UF8", q:"¿Qué característica esencial define a un sistema como inteligencia artificial?", opts:["Tener una memoria muy grande.", "Ser capaz de aprender de la experiencia.", "Ejecutar cálculos sin errores.", "Conectarse a Internet."], ans:1},
+  {n:143, uf:"UF7-UF8", q:"Según Howard Gardner, la inteligencia humana es...", opts:["Una única capacidad general.", "Una capacidad que se adquiere solo con la edad.", "Un conjunto de capacidades diversas.", "Una habilidad innata matemática."], ans:2},
+  {n:144, uf:"UF7-UF8", q:"El machine learning se basa en...", opts:["Imitar directamente emociones humanas.", "Árboles de decisión y análisis de datos.", "Diseñar hardware especializado.", "Crear inteligencia general."], ans:1},
+  {n:145, uf:"UF7-UF8", q:"El deep learning utiliza...", opts:["Fórmulas manuales programadas.", "Motores de búsqueda especializados.", "Redes neuronales artificiales.", "Lenguajes de alto nivel exclusivamente."], ans:2},
+  {n:146, uf:"UF7-UF8", q:"¿Qué permite el test de Turing?", opts:["Medir la velocidad de un algoritmo.", "Saber si una IA consume pocos recursos.", "Determinar si una máquina parece humana.", "Clasificar tipos de redes neuronales."], ans:2},
+  {n:147, uf:"UF7-UF8", q:"La IA estrecha (o débil) se caracteriza por...", opts:["Tener conciencia propia.", "Resolver cualquier problema cognitivo.", "Estar diseñada para tareas específicas.", "Aprender sin datos previos."], ans:2},
+  {n:148, uf:"UF7-UF8", q:"¿Cuál es un ejemplo claro de IA fuerte?", opts:["Un lector de huellas.", "Un software de agenda.", "Un chatbot capaz de tareas complejas.", "Un motor de búsqueda."], ans:2},
+  {n:149, uf:"UF7-UF8", q:"El aprendizaje supervisado requiere...", opts:["Datos sin etiquetas.", "Reglas fijas programadas.", "Datos etiquetados para entrenar modelos.", "Solo imágenes y no texto."], ans:2},
+  {n:150, uf:"UF7-UF8", q:"¿Qué requieren tanto el machine learning como el deep learning?", opts:["Entrenar la IA con muchos datos.", "Instalar sensores físicos.", "Conexión por cable.", "Uso exclusivo de Python."], ans:0},
+  {n:151, uf:"UF7-UF8", q:"Una IA que recomiende canciones según gustos previos emplea...", opts:["Realidad aumentada.", "Machine learning.", "Blockchain.", "Edge computing."], ans:1},
+  {n:152, uf:"UF7-UF8", q:"La singularidad tecnológica se refiere a...", opts:["La desaparición de Internet.", "Un momento en que las máquinas superan al humano.", "La primera IA comercial.", "Un límite matemático del aprendizaje automático."], ans:1},
+  {n:153, uf:"UF7-UF8", q:"Un chatbot es...", opts:["Un sistema operativo.", "Un programa que conversa mediante IA.", "Un dispositivo de reconocimiento facial.", "Una aplicación para diseñar redes neuronales."], ans:1},
+  {n:154, uf:"UF7-UF8", q:"¿Qué tipo de inteligencia permite resolver problemas lógicos?", opts:["Lingüística.", "Musical.", "Matemática.", "Naturalista."], ans:2},
+  {n:155, uf:"UF7-UF8", q:"¿Qué tipo de inteligencia se relaciona con comprender emociones propias?", opts:["Corporal.", "Intrapersonal.", "Interpersonal.", "Verbal."], ans:1},
+  {n:156, uf:"UF7-UF8", q:"¿Cuál es un requisito clave para considerar inteligente a una IA?", opts:["Saber dibujar.", "Mejorar con el tiempo.", "Usar Java.", "Conectarse a redes sociales."], ans:1},
+  {n:157, uf:"UF7-UF8", q:"La inteligencia artificial se define como...", opts:["Un sistema experto basado en reglas fijas.", "Algoritmos que permiten aprender y razonar.", "Software que solo ejecuta instrucciones.", "Hardware de alto rendimiento."], ans:1},
+  {n:158, uf:"UF7-UF8", q:"El aprendizaje profundo destaca por...", opts:["Funcionar sin datos.", "Requerir pocas capas de procesamiento.", "Manejar grandes volúmenes de información.", "No necesitar entrenamiento."], ans:2},
+  {n:159, uf:"UF7-UF8", q:"¿Qué caracteriza a la inteligencia humana según Gardner?", opts:["Es medible solo con el CI.", "Es fija y no se desarrolla.", "Incluye múltiples capacidades cognitivas.", "Solo depende del lenguaje."], ans:2},
+  {n:160, uf:"UF7-UF8", q:"¿Qué tipo de IA encontramos en un software de reconocimiento facial?", opts:["IA fuerte.", "IA estrecha.", "IA consciente.", "IA general."], ans:1},
+  {n:161, uf:"UF7-UF8", q:"¿Cuál es un hito en la evolución de la IA?", opts:["La aparición de impresoras 3D.", "El desarrollo de PageRank.", "La llegada de redes sociales.", "La creación de Windows."], ans:1},
+  {n:162, uf:"UF7-UF8", q:"¿Qué tipo de inteligencia artificial se centra en tareas concretas, como los asistentes de voz?", opts:["IA general.", "IA débil.", "IA empática.", "IA generativa."], ans:1},
+  {n:163, uf:"UF7-UF8", q:"¿Qué principio ético es clave en el desarrollo de la inteligencia artificial?", opts:["La confidencialidad de los algoritmos frente a los usuarios.", "La transparencia y ausencia de sesgos en la toma de decisiones.", "El secretismo absoluto de los modelos de aprendizaje.", "La prioridad de la automatización sobre la seguridad."], ans:1},
+  {n:164, uf:"UF7-UF8", q:"¿Qué permite a los móviles mejorar fotos automáticamente?", opts:["Machine learning.", "Realidad virtual.", "Blockchain.", "Edge computing."], ans:0},
+  {n:165, uf:"UF7-UF8", q:"Las redes sociales usan IA para...", opts:["Instalar aplicaciones en el móvil.", "Recomendar contenido al usuario.", "Reducir el tamaño del dispositivo.", "Cambiar el idioma del sistema."], ans:1},
+  {n:166, uf:"UF7-UF8", q:"¿Qué sector utiliza IA para diagnósticos médicos?", opts:["Agricultura.", "Educación primaria.", "Sanidad.", "Videojuegos."], ans:2},
+  {n:167, uf:"UF7-UF8", q:"¿Qué tecnología permite a Netflix recomendar series?", opts:["Impresión 3D.", "IA y análisis de datos.", "Realidad aumentada.", "Biometría."], ans:1},
+  {n:168, uf:"UF7-UF8", q:"El reconocimiento facial combina IA con...", opts:["Biometría.", "Impresión 3D.", "IoT.", "Realidad virtual."], ans:0},
+  {n:169, uf:"UF7-UF8", q:"¿Qué ventaja aporta la IA en logística?", opts:["Hacer paquetes más grandes.", "Optimizar rutas y reducir tiempos.", "Eliminar vehículos.", "Sustituir totalmente a los conductores."], ans:1},
+  {n:170, uf:"UF7-UF8", q:"En videojuegos, la IA permite...", opts:["Reducir gráficos.", "Ajustar la dificultad al jugador.", "Desactivar funciones.", "Limitar el número de partidas."], ans:1},
+  {n:171, uf:"UF7-UF8", q:"En el sector financiero, la IA se usa para...", opts:["Crear moneda en papel.", "Detectar fraudes.", "Aumentar el precio de productos.", "Eliminar tarjetas de crédito."], ans:1},
+  {n:172, uf:"UF7-UF8", q:"Una IA generativa puede...", opts:["Diseñar muebles físicos sin instrucciones.", "Crear contenido nuevo como imágenes o textos.", "Medir radiación.", "Traducir solo idiomas antiguos."], ans:1},
+  {n:173, uf:"UF7-UF8", q:"¿Qué combinación potencia la fabricación aditiva?", opts:["IA y machine learning.", "IA e impresión 3D.", "IA y teléfonos móviles.", "IA y redes sociales."], ans:1},
+  {n:174, uf:"UF7-UF8", q:"La biometría multimodal utiliza...", opts:["Solo huellas dactilares.", "Solo reconocimiento facial.", "Varias señales biométricas simultáneamente.", "Señales de radio exclusivamente."], ans:2},
+  {n:175, uf:"UF7-UF8", q:"La biometría comportamental analiza...", opts:["Solo el iris.", "Patrones de comportamiento como caminar.", "La edad del usuario.", "Objetos que rodean al usuario."], ans:1},
+  {n:176, uf:"UF7-UF8", q:"La IA aplicada a la realidad aumentada permite...", opts:["Pintar paredes de forma automática.", "Añadir información digital al entorno real.", "Aumentar la memoria física del móvil.", "Crear sensores biométricos."], ans:1},
+  {n:177, uf:"UF7-UF8", q:"La realidad virtual con IA puede servir para...", opts:["Simular entornos de aprendizaje inmersivos.", "Acelerar descargas de Internet.", "Crear nuevos sistemas operativos.", "Guardar datos en la nube."], ans:0},
+  {n:178, uf:"UF7-UF8", q:"El IoT junto con IA permite...", opts:["Crear juegos sin gráficos.", "Automatizar procesos según datos.", "Evitar el uso de sensores.", "Hacer redes sociales más lentas."], ans:1},
+  {n:179, uf:"UF7-UF8", q:"¿Qué utilidad tiene la IA para recursos humanos?", opts:["Reducir el número de trabajadores.", "Seleccionar candidatos cualificados.", "Eliminar nóminas.", "Cambiar contratos automáticamente."], ans:1},
+  {n:180, uf:"UF7-UF8", q:"Los robots que reconocen emociones utilizan...", opts:["Deep learning.", "Blockchain.", "Realidad aumentada.", "Redes sociales."], ans:0}
+];
+
+let userAnswers = {};
+let masteredDev = JSON.parse(localStorage.getItem('dig_mastered') || '{}');
+let flashcardHidden = false;
+let onlyWrong = false;
+let currentTestList = [...TEST_QUESTIONS];
+let simTest = [];
+let simDev = [];
+let simUserAns = {};
+let simDevTexts = ['', ''];
+
+function switchTab(tab, btn) {
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.mob-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('sec-' + tab).classList.add('active');
+  if (btn) btn.classList.add('active');
+  else {
+    const target = document.getElementById('nav-' + tab);
+    if (target) target.classList.add('active');
+  }
+  // scroll({ top: 0, behavior: 'smooth' });
+}
+
+function toggleMastered(id) {
+  masteredDev[id] = !masteredDev[id];
+  localStorage.setItem('dig_mastered', JSON.stringify(masteredDev));
+  renderDev();
+}
+
+function toggleAllFlashcards() {
+  flashcardHidden = !flashcardHidden;
+  renderDev();
+}
+
+function renderDev() {
+  const search = document.getElementById('dev-search').value.toLowerCase();
+  const filter = document.getElementById('dev-filter').value;
+  const container = document.getElementById('dev-list');
+  const filtered = DEV_QUESTIONS.filter(item => {
+    const matchF = filter === 'all' || item.uf === filter;
+    const matchS = item.q.toLowerCase().includes(search) || item.a.toLowerCase().includes(search);
+    return matchF && matchS;
+  });
+
+  const masteredCount = Object.values(masteredDev).filter(Boolean).length;
+  updateHeaderBadge();
+  document.getElementById('dev-stats').innerHTML = `
+    <span>Mostrando: <strong>${filtered.length}</strong> de ${DEV_QUESTIONS.length}</span>
+    <span>Dominadas: <strong>${masteredCount}</strong> / ${DEV_QUESTIONS.length}</span>
+  `;
+
+  container.innerHTML = filtered.map(item => `
+    <div class="card ${item.priority ? 'priority' : ''} ${masteredDev[item.id] ? 'mastered' : ''}">
+      <div>
+        ${item.priority ? '<span class="badge badge-warn">⭐ POSIBLE EXAMEN</span>' : `<span class="badge">${item.uf}</span>`}
+        ${masteredDev[item.id] ? '<span class="badge badge-ok">DOMINADA</span>' : ''}
+      </div>
+      <div class="q-title">${item.q}</div>
+      <div style="display:flex; gap:8px; flex-wrap:wrap;">
+        <button class="btn btn-outline" onclick="this.parentElement.nextElementSibling.classList.toggle('hidden')">Ver / Ocultar Respuesta</button>
+        <button class="btn btn-outline" onclick="toggleMastered('${item.id}')">${masteredDev[item.id] ? 'Desmarcar' : 'Marcar dominada ✓'}</button>
+      </div>
+      <div class="dev-answer ${flashcardHidden ? 'hidden' : ''}">${item.a}</div>
+    </div>
+  `).join('');
+}
+
+function answerTest(n, idx) {
+  if (userAnswers[n] !== undefined) return;
+  userAnswers[n] = idx;
+  renderTest();
+}
+
+function toggleWrongFilter() {
+  onlyWrong = !onlyWrong;
+  const btn = document.getElementById('btn-only-wrong');
+  btn.classList.toggle('active-filter', onlyWrong);
+  renderTest();
+}
+
+function shuffleTest() {
+  currentTestList = [...currentTestList].sort(() => Math.random() - 0.5);
+  renderTest();
+}
+
+function resetTest() {
+  userAnswers = {};
+  onlyWrong = false;
+  document.getElementById('btn-only-wrong').classList.remove('active-filter');
+  currentTestList = [...TEST_QUESTIONS];
+  renderTest();
+}
+
+function renderTest() {
+  const search = document.getElementById('test-search').value.toLowerCase();
+  const uf = document.getElementById('test-uf').value;
+
+  let hits = 0, misses = 0;
+  TEST_QUESTIONS.forEach(q => {
+    if (userAnswers[q.n] !== undefined) {
+      if (userAnswers[q.n] === q.ans) hits++; else misses++;
+    }
+  });
+  document.getElementById('btn-only-wrong').textContent = `⚠️ Falladas (${misses})`;
+  updateHeaderBadge();
+
+  const filtered = currentTestList.filter(q => {
+    const matchUf = uf === 'all' || q.uf === uf;
+    const matchS = q.q.toLowerCase().includes(search) || q.opts.some(o => o.toLowerCase().includes(search));
+    const matchW = !onlyWrong || (userAnswers[q.n] !== undefined && userAnswers[q.n] !== q.ans);
+    return matchUf && matchS && matchW;
+  });
+
+  document.getElementById('test-stats').innerHTML = `
+    <span>Mostrando: <strong>${filtered.length}</strong> preguntas</span>
+    <span>Respondidas: <strong>${hits + misses}</strong> / ${TEST_QUESTIONS.length}</span>
+    <span style="color:var(--success)">Aciertos: <strong>${hits}</strong></span>
+    <span style="color:var(--danger)">Fallos: <strong>${misses}</strong></span>
+  `;
+
+  const letters = ['A', 'B', 'C', 'D'];
+  document.getElementById('test-list').innerHTML = filtered.map(q => {
+    const chosen = userAnswers[q.n];
+    const answered = chosen !== undefined;
+    return `
+      <div class="card">
+        <div><span class="badge">#${String(q.n).padStart(3, '0')}</span><span class="badge">${q.uf}</span></div>
+        <div class="q-title">${q.q}</div>
+        <div class="options">
+          ${q.opts.map((opt, idx) => {
+            let cls = 'opt-btn';
+            if (answered) {
+              if (idx === q.ans) cls += ' correct';
+              else if (idx === chosen) cls += ' wrong';
+            }
+            return `<button class="${cls}" ${answered ? 'disabled' : ''} onclick="answerTest(${q.n}, ${idx})"><strong>${letters[idx]}.</strong> ${opt}</button>`;
+          }).join('')}
+        </div>
+      </div>
+    `;
+  }).join('');
+}
+
+function generateSimulacro() {
+  simTest = [...TEST_QUESTIONS].sort(() => Math.random() - 0.5).slice(0, 30);
+  simDev = [...DEV_QUESTIONS.filter(d => d.priority)].sort(() => Math.random() - 0.5).slice(0, 2);
+  simUserAns = {};
+  simDevTexts = ['', ''];
+  document.getElementById('sim-result').innerHTML = '';
+  renderSimulacro(false);
+}
+
+function renderSimulacro(graded) {
+  const letters = ['A', 'B', 'C', 'D'];
+  let html = '<h3 style="margin-bottom:12px; color:var(--primary);">Parte 1: 30 Preguntas Tipo Test (9 puntos)</h3>';
+  html += simTest.map((q, i) => `
+    <div class="card">
+      <div><span class="badge">Pregunta ${i + 1}/30</span><span class="badge">Original #${q.n}</span></div>
+      <div class="q-title">${q.q}</div>
+      <div class="options">
+        ${q.opts.map((opt, idx) => {
+          let cls = 'opt-btn';
+          if (!graded && simUserAns[i] === idx) cls += ' correct';
+          if (graded) {
+            if (idx === q.ans) cls += ' correct';
+            else if (simUserAns[i] === idx) cls += ' wrong';
+          }
+          return `<button class="${cls}" ${graded ? 'disabled' : ''} onclick="simUserAns[${i}]=${idx}; renderSimulacro(false);"><strong>${letters[idx]}.</strong> ${opt}</button>`;
+        }).join('')}
+      </div>
+    </div>
+  `).join('');
+
+  html += '<h3 style="margin:20px 0 12px; color:var(--warning);">Parte 2: 2 Preguntas de Desarrollo (1 punto: 0,50 c/u)</h3>';
+  html += simDev.map((d, i) => `
+    <div class="card priority">
+      <span class="badge badge-warn">Desarrollo ${i + 1}/2 (0,50 pts)</span>
+      <div class="q-title">${d.q}</div>
+      <textarea id="sim-dev-txt-${i}" placeholder="Escribe aquí tu respuesta antes de corregir...">${simDevTexts[i] || ''}</textarea>
+      ${graded ? `
+        <div class="dev-answer"><strong>Solución de referencia:</strong>\n${d.a}</div>
+        <div style="margin-top:10px;">
+          <label>Autoevaluación:
+            <select id="dev-grade-${i}" onchange="gradeSimulacro()">
+              <option value="0">0,00 pts (Incorrecta)</option>
+              <option value="0.25">0,25 pts (Incompleta)</option>
+              <option value="0.5" selected>0,50 pts (Completa)</option>
+            </select>
+          </label>
+        </div>
+      ` : ''}
+    </div>
+  `).join('');
+
+  document.getElementById('sim-container').innerHTML = html;
+}
+
+function gradeSimulacro() {
+  if (!simTest.length) return;
+  const t0 = document.getElementById('sim-dev-txt-0');
+  const t1 = document.getElementById('sim-dev-txt-1');
+  if (t0) simDevTexts[0] = t0.value;
+  if (t1) simDevTexts[1] = t1.value;
+  const wasGraded = document.getElementById('dev-grade-0') !== null;
+  const dev0 = wasGraded ? parseFloat(document.getElementById('dev-grade-0').value) : 0.5;
+  const dev1 = wasGraded ? parseFloat(document.getElementById('dev-grade-1').value) : 0.5;
+
+  renderSimulacro(true);
+  if (wasGraded) {
+    document.getElementById('dev-grade-0').value = dev0;
+    document.getElementById('dev-grade-1').value = dev1;
+  }
+
+  const penalty = parseFloat(document.getElementById('sim-penalty').value);
+  let hits = 0, misses = 0, blank = 0;
+  simTest.forEach((q, i) => {
+    if (simUserAns[i] === undefined) blank++;
+    else if (simUserAns[i] === q.ans) hits++;
+    else misses++;
+  });
+
+  const testScore = Math.max(0, (hits * 0.30) - (misses * penalty));
+  const totalScore = Math.min(10, testScore + dev0 + dev1).toFixed(2);
+
+  document.getElementById('sim-result').innerHTML = `
+    <div class="score-box">
+      <div class="subtitle">NOTA FINAL ESTIMADA</div>
+      <div class="score-num">${totalScore} / 10</div>
+      <p style="margin-top:8px;">Test: <strong>${testScore.toFixed(2)} / 9,00</strong> (${hits} aciertos, ${misses} fallos, ${blank} en blanco) | Desarrollo: <strong>${(dev0 + dev1).toFixed(2)} / 1,00</strong></p>
+    </div>
+  `;
+}
+
+const CHECK_TOPICS = [
+  "1. Caso práctico DISTRINOVA S.L. (presupuesto, dependencias, resultados 6 meses y 2ª etapa)",
+  "2. Diferencias entre IT y OT + Convergencia IT/OT",
+  "3. Aplicación de tecnologías digitales (THD) por sectores y áreas",
+  "4. Justificación de la elección de una tecnología en la empresa",
+  "5. Inteligencia Artificial Débil (estrecha) vs. Inteligencia Artificial Fuerte (general)",
+  "6. Capas del ecosistema IoT y modelos Cloud / Fog / Edge / Mist Computing",
+  "7. Importancia del Cloud Computing, ventajas frente a local y modelos IaaS / PaaS / SaaS",
+  "8. Definición de Big Data y las 5 V (Volumen, Velocidad, Variedad, Veracidad, Valor)"
+];
+
+function renderChecklist() {
+  const saved = JSON.parse(localStorage.getItem('dig_checks') || '{}');
+  document.getElementById('checklist-box').innerHTML = CHECK_TOPICS.map((t, i) => `
+    <div class="check-item">
+      <input type="checkbox" ${saved[i] ? 'checked' : ''} onchange="saveCheck(${i}, this.checked)">
+      <span>${t}</span>
+    </div>
+  `).join('');
+}
+
+function saveCheck(i, val) {
+  const saved = JSON.parse(localStorage.getItem('dig_checks') || '{}');
+  saved[i] = val;
+  localStorage.setItem('dig_checks', JSON.stringify(saved));
+}
+
+renderDev();
+renderTest();
+generateSimulacro();
+renderChecklist();
+
+
+function updateHeaderBadge() {
+  const mCount = Object.values(masteredDev).filter(Boolean).length;
+  let hits = 0;
+  TEST_QUESTIONS.forEach(q => {
+    if (userAnswers[q.n] !== undefined && userAnswers[q.n] === q.ans) hits++;
+  });
+  const total = DEV_QUESTIONS.length + TEST_QUESTIONS.length;
+  const pct = Math.round(((mCount + hits) / total) * 100);
+  const badge = document.getElementById('header-progress-badge');
+  if (badge) badge.textContent = pct + '% Dominado';
+}
+
+function openResetModal() {
+  document.getElementById('reset-modal').classList.remove('hidden');
+}
+
+function closeResetModal() {
+  document.getElementById('reset-modal').classList.add('hidden');
+}
+
+function confirmResetAll() {
+  masteredDev = {};
+  userAnswers = {};
+  onlyWrong = false;
+  localStorage.removeItem('dig_mastered');
+  localStorage.removeItem('dig_checks');
+  const btnW = document.getElementById('btn-only-wrong');
+  if (btnW) btnW.classList.remove('active-filter');
+  currentTestList = [...TEST_QUESTIONS];
+  renderDev();
+  renderTest();
+  renderChecklist();
+  closeResetModal();
+  showToast('Progreso reiniciado');
+}
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  document.getElementById('toast-msg').textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2200);
+}
+
+updateHeaderBadge();
+</script>
+</body>
+</html>
